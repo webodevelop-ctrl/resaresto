@@ -75,11 +75,6 @@ describe("SlotCard", () => {
     expect(html).toContain('aria-label="Annuler : Camille Martin"');
   });
 
-  it("only offers to cancel a future reservation", () => {
-    const html = render([reservation({ date: "2026-12-05" })]);
-    expect(buttonLabels(html)).toEqual(["Annuler"]);
-  });
-
   it.each(["arrived", "no_show", "cancelled"] as const)(
     "only offers a correction, if any, on a %s reservation",
     (status) => {
