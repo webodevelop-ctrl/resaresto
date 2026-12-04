@@ -24,7 +24,7 @@ describe("reservations repository", () => {
   it("finds the slot from the weekday and the time", async () => {
     const { query, repository } = setup([{ id: 1 }]);
 
-    await repository.create(input);
+    await repository.create(input, null);
 
     // The first call is BEGIN.
     expect(query.mock.calls[1][1]).toEqual([
@@ -46,10 +46,21 @@ describe("reservations repository", () => {
     ]);
   });
 
+  it("looks a reservation up by the hash of its token", async () => {
+    const { query, repository } = setup([{ id: 1 }]);
+
+    await repository.findByTokenHash("hash");
+
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining("cancel_token_hash = $1"),
+      ["hash"],
+    );
+  });
+
   it("returns null for what does not exist", async () => {
     const { repository } = setup([]);
 
     await expect(repository.find(1)).resolves.toBeNull();
-    await expect(repository.create(input)).resolves.toBeNull();
+    await expect(repository.create(input, null)).resolves.toBeNull();
   });
 });

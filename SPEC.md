@@ -95,7 +95,16 @@ Si l'envoi de l'e-mail échoue, la réservation reste valable ; l'écran le sign
 - Le lien de l'e-mail contient un jeton aléatoire non devinable.
 - Ouvrir le lien affiche la réservation ; l'annulation demande un clic de confirmation (un antivirus de messagerie qui visite le lien n'annule rien).
 - Possible jusqu'au jour de la réservation inclus, si elle est encore `confirmed`.
-- L'annulation libère les places. Aucun e-mail d'annulation **(défaut)**.
+- L'annulation libère les places. Après une annulation par le lien, un e-mail le confirme ; une annulation par le personnel n'en envoie aucun.
+
+### E-mails
+- Écrits dans `lib/mailer.ts`, en texte seul, envoyés par SMTP (variables de `.env.example`). Sans `SMTP_HOST`, ils sont écrits dans le journal **avec le lien d'annulation** et considérés comme non envoyés.
+- Confirmation : « [Chez Lina] Votre table du <jour> à <heure> », avec le lien `APP_URL/reservation/<token>`. Annulation : « [Chez Lina] Votre réservation est annulée ».
+- Ni le nom ni la note n'y figurent : n'importe qui peut faire envoyer cet e-mail à n'importe quelle adresse **(défaut)**.
+- Avec des identifiants SMTP, la connexion chiffrée est exigée **(défaut)**.
+- La page du lien ne montre pas la note d'une réservation saisie par le personnel **(défaut)**.
+- L'envoi est abandonné après 5 secondes **(défaut)**.
+- `APP_URL` est obligatoire en production ; en développement, `http://localhost:3000` par défaut **(défaut)**.
 
 ## 6. Espace personnel
 
@@ -177,6 +186,8 @@ Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposit
 | `DELETE /api/reservations/token/:token` | Annuler (statut `cancelled`, rien n'est effacé) | jeton |
 
 `GET /api/availability` répond `{ "slots": [{ "time": "20:00", "available": true }] }`, sans le nombre de places restantes. Il applique les règles de dates et refuse (400) un `partySize` hors de 1 à 8, même connecté **(défaut)**.
+
+`POST /api/reservations` répond `{ reservation, emailSent }`. `GET /api/reservations/token/:token` répond `{ reservation, cancellable }` ; `DELETE` y ajoute `emailSent`.
 
 Sur `POST /api/reservations`, la source (`online` ou `phone`) et les règles associées sont déduites de la session, jamais d'un champ envoyé par le client.
 

@@ -39,6 +39,7 @@ describe("validateReservation", () => {
     expect(online({ partySize: 9 })).toEqual({
       ok: false,
       error: expect.stringContaining("01 99 00 12 34"),
+      field: "partySize",
     });
   });
 

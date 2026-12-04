@@ -115,7 +115,7 @@ La typographie porte la hiérarchie à elle seule : une seule famille, de 400 à
 
 Ce système exclut le rétro, les cadres, les dégradés et l'effet de verre, ainsi que le héros coupé en deux et la rangée de cartes.
 
-Il est relevé sur l'accueil `/` et sur l'espace personnel (`/login`, `/dashboard`, `/dashboard/creneaux`), décrit à part plus bas : même famille, en plus sobre. Les formulaires et états côté client (`/reserver`) ne sont pas encore construits.
+Il est relevé sur l'accueil `/` et sur l'espace personnel (`/login`, `/dashboard`, `/dashboard/creneaux`), décrit à part plus bas : même famille, en plus sobre. La réservation (`/reserver`) et la page du lien d'annulation (`/reservation/[token]`) sont décrites à part elles aussi.
 
 **Key Characteristics:**
 
@@ -263,6 +263,27 @@ Fond blanc, nom du restaurant, grand titre « Page introuvable », une phrase, l
 - **Chargement** : blocs gris à la place du contenu. **Connexion perdue** : bandeau encre à texte blanc, collé en haut ; la liste reste affichée.
 - **Capacités** : barre d'enregistrement collée en bas, aplat gris clair. Une valeur modifiée est grasse sur fond gris ; sur téléphone, un jour à la fois.
 - **Mise en page** : titres à taille fixe (1.875rem, 3rem dès 768px), contenu borné à 72rem, midi et soir côte à côte dès 1024px. Ni photo, ni apparition animée.
+
+## Réservation
+
+Décidé : une seule page, remplie de haut en bas.
+
+- **En-tête** : collé en haut, le nom (retour à l'accueil) et le téléphone, à toutes les largeurs. Ni bouton de réservation ni barre mobile.
+- **Mise en page** : titre « Réserver une table » (`clamp(3rem, 7vw, 6rem)`, 11ch au plus) ; à partir de 1024px, titre sur 5 colonnes et formulaire sur 6. Ni photo ni animation. Intertitres en 1.5rem, 800.
+- **Choix** (personnes, créneau) : tuiles de 56px au moins, quatre par rangée, en aplat d'encre à 10 % ; bleu plein quand elles sont choisies. Un créneau sans assez de places est désactivé, sans fond, marqué « Complet ».
+- **Champs, boutons, erreurs** : ceux de l'espace personnel. L'erreur d'un créneau s'affiche sous « Créneau », les autres au-dessus du bouton ; le focus va à l'élément en cause.
+- **Créneau rempli entre-temps** : message sous « Créneau », saisie conservée, créneaux relus.
+- **Chargement** : bloc gris à la place des créneaux ; en cas d'échec, message et « Réessayer ».
+- **Récapitulatif** : remplace le formulaire à la même adresse, sur blanc : grand titre « Votre table est réservée » (il reçoit le focus), liste libellé et valeur, une phrase sur l'e-mail et l'annulation avec le téléphone, bouton « Retour à l'accueil ».
+- **E-mail non parti** : cette phrase le dit à l'encre, sans couleur ni encadré, et invite à appeler pour annuler.
+
+### Lien d'annulation
+
+Décidé : la présentation du récapitulatif (en-tête, grand titre, liste libellé et valeur).
+
+- « Votre réservation », puis le bouton bleu « Annuler la réservation ».
+- La confirmation se fait sur place : « Oui, annuler » et « Garder ».
+- Annulée (« Réservation annulée »), plus annulable ou introuvable : une phrase, le téléphone, « Retour à l'accueil ».
 
 ## Do's and Don'ts
 

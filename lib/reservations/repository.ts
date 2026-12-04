@@ -13,7 +13,11 @@ export type ReservationsRepository = {
    * "full" when the slot lacks seats on that date, null when the week has no
    * slot at that day and time.
    */
-  create: (input: NewReservation) => Promise<Reservation | "full" | null>;
+  create: (
+    input: NewReservation,
+    cancelTokenHash: string | null,
+  ) => Promise<Reservation | "full" | null>;
+  findByTokenHash: (hash: string) => Promise<Reservation | null>;
   /** Null when the status is no longer `from`. */
   updateStatus: (
     id: number,
@@ -49,7 +53,15 @@ export function createReservationsRepository(
       return row ?? null;
     },
 
-    async create(input) {
+    async findByTokenHash(hash) {
+      const [row] = await rows(
+        `${SELECT} FROM reservations r ${JOIN} WHERE r.cancel_token_hash = $1`,
+        [hash],
+      );
+      return row ?? null;
+    },
+
+    async create(input, cancelTokenHash) {
       const client = await db.connect();
       try {
         await client.query("BEGIN");
@@ -78,8 +90,9 @@ export function createReservationsRepository(
             } = await client.query<Reservation>(
               `WITH r AS (
                  INSERT INTO reservations
-                   (slot_id, date, party_size, name, email, phone, note, source)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                   (slot_id, date, party_size, name, email, phone, note, source,
+                    cancel_token_hash)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                  RETURNING *
                )
                ${SELECT} FROM r ${JOIN}`,
@@ -92,6 +105,7 @@ export function createReservationsRepository(
                 input.phone,
                 input.note,
                 input.source,
+                cancelTokenHash,
               ],
             );
             result = row;

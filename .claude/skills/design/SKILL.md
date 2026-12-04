@@ -7,7 +7,7 @@ description: Règles visuelles de Chez Lina (jetons, typographie, photos, mise e
 
 La direction : « La salle le soir, puis l'air blanc ». Une grande photo sombre et chaude, puis du blanc très aéré, une encre presque noire et un seul bleu franc. La couleur vient des photos.
 
-`DESIGN.md` décrit cette direction, relevée sur l'accueil `app/page.tsx`, qui sert d'exemple. L'espace personnel y est décrit ; les formulaires côté client pas encore. Si une décision change, mets à jour `DESIGN.md` et ce fichier ensemble.
+`DESIGN.md` décrit cette direction, relevée sur l'accueil `app/page.tsx`, qui sert d'exemple. L'espace personnel, la réservation et le lien d'annulation y sont décrits. Si une décision change, mets à jour `DESIGN.md` et ce fichier ensemble.
 
 ## 1. Jetons
 
@@ -121,7 +121,14 @@ Le défilement réserve 4rem en haut et 6rem en bas sur téléphone, 5rem en hau
 - **Capacités** : barre d'enregistrement collée en bas, aplat gris clair. Une valeur modifiée est grasse sur fond gris ; sur téléphone, un jour à la fois.
 - **Mise en page** : titres à taille fixe (1.875rem, 3rem dès 768px), contenu borné à 72rem, midi et soir côte à côte dès 1024px. Ni photo, ni apparition animée.
 
-Les états côté client (réservation, e-mail non parti) n'ont pas encore de direction visuelle. `SPEC.md` dit ce qu'ils doivent annoncer. Propose leur forme à l'humain dans le respect de ces règles, puis consigne la décision dans `DESIGN.md` et ici.
+### Réservation (décidé : une seule page)
+
+- En-tête : nom et téléphone seuls. Ni barre mobile, ni photo, ni animation. Titre à gauche et formulaire à droite dès 1024px.
+- Personnes et créneaux : tuiles de 56px, quatre par rangée, aplat d'encre à 10 %, bleu plein si choisies ; « Complet » désactivé, sans fond.
+- Champs, boutons et erreurs comme dans l'espace personnel ; focus sur l'élément en cause.
+- Récapitulatif à la même adresse, à la place du formulaire, sur blanc. L'e-mail non parti y est dit en une phrase à l'encre, avec le téléphone.
+
+La page du lien d'annulation (`/reservation/[token]`, décidé) reprend le récapitulatif ; l'annulation se confirme sur place (« Oui, annuler », « Garder »). Annulée, plus annulable ou introuvable : une phrase, le téléphone, le retour à l'accueil.
 
 ## 7. Vérification par capture (obligatoire)
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addDays, bookingDateError, isDate, todayInParis } from "./dates";
+import {
+  addDays,
+  bookingDateError,
+  firstBookable,
+  isDate,
+  todayInParis,
+} from "./dates";
 
 describe("todayInParis", () => {
   it.each([
@@ -45,5 +51,18 @@ describe("bookingDateError", () => {
     ["a Monday", "2026-12-07"],
   ])("refuses %s", (_label, date) => {
     expect(bookingDateError(date, today)).toEqual(expect.any(String));
+  });
+});
+
+describe("firstBookable", () => {
+  const today = "2026-12-04"; // Friday
+
+  it.each([
+    ["keeps an open day", "2026-12-05", "2026-12-05"],
+    ["skips Sunday and Monday", "2026-12-06", "2026-12-08"],
+    ["replaces a past day with today", "2026-12-01", today],
+    ["replaces a day too far ahead with today", "2027-03-02", today],
+  ])("%s", (_label, date, expected) => {
+    expect(firstBookable(date, today)).toBe(expected);
   });
 });

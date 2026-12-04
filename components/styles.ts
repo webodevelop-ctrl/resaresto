@@ -14,3 +14,11 @@ export const FIELD =
   "border-muted-foreground bg-background block min-h-12 w-full border px-3 text-base font-normal";
 
 export const GUTTER = "px-5 sm:px-8 lg:px-12";
+
+// A radio button drawn as a tile; the input itself is visually hidden.
+export const CHOICE =
+  "bg-foreground/10 has-checked:bg-primary has-checked:text-primary-foreground has-disabled:text-muted-foreground has-focus-visible:outline-ring flex min-h-14 cursor-pointer flex-col items-center justify-center py-1 has-disabled:cursor-not-allowed has-disabled:bg-transparent has-focus-visible:outline-3 has-focus-visible:outline-offset-3";
+
+// Title of the booking pages.
+export const CLIENT_TITLE =
+  "max-w-[11ch] text-[clamp(3rem,7vw,6rem)] leading-[0.92] font-black tracking-[-0.04em]";

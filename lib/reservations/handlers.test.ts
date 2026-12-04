@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createReservationsHandlers } from "./handlers";
 import type { Reservation, ReservationsRepository } from "./repository";
+import { hashCancelToken } from "./token";
 
 const today = "2026-12-04";
 const valid = {
@@ -14,7 +15,9 @@ const valid = {
 
 function setup({ signedIn = true } = {}) {
   const stored: Reservation[] = [];
+  const mailer = { sendConfirmation: vi.fn(async () => true) };
   const repository: ReservationsRepository = {
+    findByTokenHash: vi.fn(async () => null),
     listByDate: vi.fn(async (date) => stored.filter((r) => r.date === date)),
     find: vi.fn(async (id) => stored.find((r) => r.id === id) ?? null),
     create: vi.fn<ReservationsRepository["create"]>(async (input) => {
@@ -39,6 +42,7 @@ function setup({ signedIn = true } = {}) {
   const handlers = createReservationsHandlers({
     repository,
     getSession: async () => (signedIn ? { userId: 1 } : null),
+    mailer,
     today: () => today,
   });
   const json = (method: string, body: unknown) =>
@@ -54,7 +58,7 @@ function setup({ signedIn = true } = {}) {
   const patch = (id: string, status: unknown) =>
     handlers.PATCH(json("PATCH", { status }), id);
 
-  return { repository, stored, post, get, patch };
+  return { repository, mailer, stored, post, get, patch };
 }
 
 describe("POST /api/reservations", () => {
@@ -80,6 +84,40 @@ describe("POST /api/reservations", () => {
 
     expect(response.status).toBe(400);
     expect(repository.create).not.toHaveBeenCalled();
+  });
+
+  it("stores the hash of the token that the e-mail carries", async () => {
+    const { repository, mailer, post } = setup({ signedIn: false });
+
+    const response = await post();
+
+    expect(await response.json()).toMatchObject({ emailSent: true });
+    const [, token] = vi.mocked(mailer.sendConfirmation).mock
+      .calls[0] as unknown as [Reservation, string];
+    expect(vi.mocked(repository.create).mock.calls[0][1]).toBe(
+      hashCancelToken(token),
+    );
+  });
+
+  it("sends no e-mail and makes no token without an address", async () => {
+    const { repository, mailer, post } = setup();
+
+    const response = await post({ email: "" });
+
+    expect(await response.json()).toMatchObject({ emailSent: false });
+    expect(vi.mocked(repository.create).mock.calls[0][1]).toBeNull();
+    expect(mailer.sendConfirmation).not.toHaveBeenCalled();
+  });
+
+  it("keeps the reservation when the e-mail does not leave", async () => {
+    const { mailer, stored, post } = setup();
+    mailer.sendConfirmation.mockResolvedValueOnce(false);
+
+    const response = await post();
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ emailSent: false });
+    expect(stored).toHaveLength(1);
   });
 
   it("answers 400 to a time that is not a slot", async () => {

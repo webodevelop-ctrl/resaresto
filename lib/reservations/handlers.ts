@@ -1,13 +1,16 @@
 import { failure, readJson } from "@/lib/http";
+import type { Mailer } from "@/lib/mailer";
 import type { GetStaffSession } from "@/lib/session";
 import { isDate } from "./dates";
 import type { ReservationsRepository } from "./repository";
 import { isStatus, transitionError } from "./status";
+import { createCancelToken, hashCancelToken } from "./token";
 import { validateReservation } from "./validation";
 
 type Dependencies = {
   repository: ReservationsRepository;
   getSession: GetStaffSession;
+  mailer: Pick<Mailer, "sendConfirmation">;
   today: () => string;
 };
 
@@ -18,6 +21,7 @@ const noStore = { "Cache-Control": "no-store" };
 export function createReservationsHandlers({
   repository,
   getSession,
+  mailer,
   today,
 }: Dependencies) {
   return {
@@ -43,7 +47,12 @@ export function createReservationsHandlers({
       );
       if (!result.ok) return failure(400, result.error);
 
-      const reservation = await repository.create(result.value);
+      // No address, no link: the reservation is cancelled by phone.
+      const token = result.value.email ? createCancelToken() : null;
+      const reservation = await repository.create(
+        result.value,
+        token && hashCancelToken(token),
+      );
       if (!reservation) return failure(400, "Créneau invalide.");
       if (reservation === "full") {
         return failure(
@@ -52,7 +61,15 @@ export function createReservationsHandlers({
         );
       }
 
-      return Response.json({ reservation }, { status: 201, headers: noStore });
+      // After the commit: a failed e-mail leaves the reservation in place.
+      const emailSent = token
+        ? await mailer.sendConfirmation(reservation, token)
+        : false;
+
+      return Response.json(
+        { reservation, emailSent },
+        { status: 201, headers: noStore },
+      );
     },
 
     async PATCH(request: Request, rawId: string): Promise<Response> {

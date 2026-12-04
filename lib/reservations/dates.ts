@@ -46,3 +46,11 @@ export function bookingDateError(date: string, today: string): string | null {
   }
   return null;
 }
+
+/** `date` when it can be booked, else the next day that can, from today. */
+export function firstBookable(date: string, today: string): string {
+  let day =
+    date < today || date > addDays(today, BOOKING_WINDOW_DAYS) ? today : date;
+  while (bookingDateError(day, today)) day = addDays(day, 1);
+  return day;
+}

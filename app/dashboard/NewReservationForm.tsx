@@ -15,6 +15,7 @@ import {
   addDays,
   BOOKING_WINDOW_DAYS,
   bookingDateError,
+  firstBookable,
   isDate,
 } from "@/lib/reservations/dates";
 import type { Reservation } from "@/lib/reservations/repository";
@@ -32,14 +33,6 @@ type Props = {
   onCancel: () => void;
   onCreated: (reservation: Reservation, summary: string) => void;
 };
-
-/** The shown day when it can be booked, else the next one that can. */
-function firstBookable(date: string, today: string) {
-  let day =
-    date < today || date > addDays(today, BOOKING_WINDOW_DAYS) ? today : date;
-  while (bookingDateError(day, today)) day = addDays(day, 1);
-  return day;
-}
 
 const places = (count: number) => `${count} ${count > 1 ? "places" : "place"}`;
 
@@ -106,14 +99,19 @@ export default function NewReservationForm({
       );
     }
 
-    const result = await api<{ reservation: Reservation }>(
-      "/api/reservations",
-      { method: "POST", body },
-    );
+    const result = await api<{
+      reservation: Reservation;
+      emailSent: boolean;
+    }>("/api/reservations", { method: "POST", body });
     if (!result.ok) return fail(result.error);
+    const mail = !checked.value.email
+      ? ""
+      : result.data.emailSent
+        ? " E-mail de confirmation envoyé."
+        : " L’e-mail de confirmation n’a pas pu être envoyé.";
     onCreated(
       result.data.reservation,
-      `Réservation enregistrée : ${checked.value.name}, ${formatDay(date).toLowerCase()} à ${formatTime(time)}.`,
+      `Réservation enregistrée : ${checked.value.name}, ${formatDay(date).toLowerCase()} à ${formatTime(time)}.${mail}`,
     );
   }
 
@@ -237,7 +235,7 @@ export default function NewReservationForm({
             />
           </label>
           <p id="email-hint" className="text-muted-foreground mt-1 text-sm">
-            Aucun e-mail de confirmation n’est envoyé pour l’instant.
+            La confirmation et le lien d’annulation y sont envoyés.
           </p>
         </div>
         <label className="block font-medium">

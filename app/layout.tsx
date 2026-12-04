@@ -22,7 +22,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={schibsted.variable}>
+    <html
+      lang="fr"
+      data-scroll-behavior="smooth"
+      className={schibsted.variable}
+    >
       <body>{children}</body>
     </html>
   );
