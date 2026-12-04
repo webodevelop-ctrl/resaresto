@@ -10,5 +10,8 @@
     "mon-arsenal@mes-plugins": true,
     "frontend-design@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": true
+  },
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0"
   }
 }
