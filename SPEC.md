@@ -221,7 +221,7 @@ Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas po
 
 1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit).
 2. **Staging local** : image de production dans Docker, base séparée, Mailpit.
-3. **CI** : GitHub Actions exécute lint, vérification des types, Vitest, Playwright et construction de l'image.
+3. **CI** : GitHub Actions installe depuis le lockfile puis exécute lint, tests unitaires (Vitest) et build, sans base de données. Les tests de bout en bout (Playwright) restent sur la machine de développement.
 4. **Production** : AWS, en fin de projet. Services, région, nom de domaine et fournisseur SMTP à choisir à ce moment-là.
 
 ## 9. Design
