@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createRateLimiter } from "@/lib/rate-limit";
 import { createReservationsHandlers } from "./handlers";
 import type { Reservation, ReservationsRepository } from "./repository";
 import { hashCancelToken } from "./token";
@@ -44,15 +45,16 @@ function setup({ signedIn = true } = {}) {
     getSession: async () => (signedIn ? { userId: 1 } : null),
     mailer,
     today: () => today,
+    ipLimiter: createRateLimiter({ max: 10, windowMs: 3_600_000 }),
   });
-  const json = (method: string, body: unknown) =>
+  const json = (method: string, body: unknown, ip = "203.0.113.1") =>
     new Request("http://test/api/reservations", {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
       body: JSON.stringify(body),
     });
-  const post = (changes: object = {}) =>
-    handlers.POST(json("POST", { ...valid, ...changes }));
+  const post = (changes: object = {}, ip?: string) =>
+    handlers.POST(json("POST", { ...valid, ...changes }, ip));
   const get = (query: string) =>
     handlers.GET(new Request(`http://test/api/reservations${query}`));
   const patch = (id: string, status: unknown) =>
@@ -122,6 +124,66 @@ describe("POST /api/reservations", () => {
 
   it("answers 400 to a time that is not a slot", async () => {
     expect((await setup().post({ time: "18:00" })).status).toBe(400);
+  });
+});
+
+describe("limits of the public form", () => {
+  const times = async (count: number, send: () => Promise<Response>) => {
+    const codes: number[] = [];
+    for (let i = 0; i < count; i++) codes.push((await send()).status);
+    return codes;
+  };
+
+  it("takes 10 reservations an hour from one IP address", async () => {
+    const { post, stored } = setup({ signedIn: false });
+
+    expect(await times(10, () => post())).toEqual(Array(10).fill(201));
+    const refused = await post();
+
+    expect(refused.status).toBe(429);
+    expect((await refused.json()).error).toContain("01 99 00 12 34");
+    expect(stored).toHaveLength(10);
+    expect((await post({}, "203.0.113.2")).status).toBe(201);
+  });
+
+  it("holds when the requests arrive together", async () => {
+    const { post, stored } = setup({ signedIn: false });
+
+    await Promise.all(Array.from({ length: 15 }, () => post()));
+
+    expect(stored).toHaveLength(10);
+  });
+
+  it("does not count what was not booked", async () => {
+    const { post, repository } = setup({ signedIn: false });
+    vi.mocked(repository.create)
+      .mockResolvedValueOnce("full")
+      .mockResolvedValueOnce("email_limit")
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    await post();
+    await post();
+    await expect(post()).rejects.toThrow("base indisponible");
+    await post({ time: "18:00" });
+    await post({ name: "" });
+
+    expect(await times(10, () => post())).toEqual(Array(10).fill(201));
+  });
+
+  it("does not limit the staff", async () => {
+    const { post } = setup();
+
+    expect(await times(12, () => post())).toEqual(Array(12).fill(201));
+  });
+
+  it("answers 429, not 409, to an address with too many", async () => {
+    const { post, repository, mailer } = setup({ signedIn: false });
+    vi.mocked(repository.create).mockResolvedValueOnce("email_limit");
+
+    const response = await post();
+
+    expect(response.status).toBe(429);
+    expect((await response.json()).error).toContain("3 réservations à venir");
+    expect(mailer.sendConfirmation).not.toHaveBeenCalled();
   });
 });
 

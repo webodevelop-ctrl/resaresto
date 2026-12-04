@@ -20,6 +20,8 @@ export type ValidationResult =
   | { ok: false; error: string; field?: keyof NewReservation };
 
 export const ONLINE_PARTY_MAX = 8;
+/** Confirmed reservations to come that one e-mail address may hold online. */
+export const ONLINE_UPCOMING_MAX = 3;
 export const STAFF_PARTY_MAX = 1000;
 export const NAME_MAX = 100;
 export const NOTE_MAX = 500;

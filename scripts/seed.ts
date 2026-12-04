@@ -13,6 +13,7 @@ try {
       today: todayInParis(),
       hashPassword: (password) => hash(password),
       environment: process.env.NODE_ENV,
+      databaseUrl: process.env.DATABASE_URL,
     });
     console.log(
       `Données de démo prêtes : ${count} réservations, compte ${DEMO_EMAIL}.`,
