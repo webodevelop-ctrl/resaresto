@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import { type BookedParty, canBook } from "@/lib/booking-rule";
 import { isoWeekday } from "./dates";
 import type { Status } from "./status";
-import type { NewReservation } from "./validation";
+import { type NewReservation, ONLINE_UPCOMING_MAX } from "./validation";
 
 export type Reservation = NewReservation & { id: number; status: Status };
 
@@ -11,12 +11,14 @@ export type ReservationsRepository = {
   find: (id: number) => Promise<Reservation | null>;
   /**
    * "full" when the slot lacks seats on that date, null when the week has no
-   * slot at that day and time.
+   * slot at that day and time. "email_limit" when an online reservation's
+   * address already holds ONLINE_UPCOMING_MAX confirmed ones from `today`.
    */
   create: (
     input: NewReservation,
     cancelTokenHash: string | null,
-  ) => Promise<Reservation | "full" | null>;
+    today: string,
+  ) => Promise<Reservation | "full" | "email_limit" | null>;
   findByTokenHash: (hash: string) => Promise<Reservation | null>;
   /** Null when the status is no longer `from`. */
   updateStatus: (
@@ -61,10 +63,19 @@ export function createReservationsRepository(
       return row ?? null;
     },
 
-    async create(input, cancelTokenHash) {
+    async create(input, cancelTokenHash, today) {
       const client = await db.connect();
       try {
         await client.query("BEGIN");
+        const limitedEmail = input.source === "online" ? input.email : null;
+        // The slot lock below does not stop one address from booking several
+        // slots at once: this one makes its requests wait for each other.
+        if (limitedEmail) {
+          await client.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+            [limitedEmail],
+          );
+        }
         // The lock lasts until COMMIT: a simultaneous request for this slot
         // waits here, then counts the reservation inserted by this one.
         const {
@@ -75,8 +86,21 @@ export function createReservationsRepository(
            FOR UPDATE`,
           [isoWeekday(input.date), input.time],
         );
-        let result: Reservation | "full" | null = null;
-        if (slot) {
+        let result: Reservation | "full" | "email_limit" | null = null;
+        let upcoming = 0;
+        if (slot && limitedEmail) {
+          const {
+            rows: [row],
+          } = await client.query<{ count: number }>(
+            `SELECT count(*)::int AS count FROM reservations
+             WHERE email = $1 AND status = 'confirmed' AND date >= $2`,
+            [limitedEmail, today],
+          );
+          upcoming = row.count;
+        }
+        if (upcoming >= ONLINE_UPCOMING_MAX) {
+          result = "email_limit";
+        } else if (slot) {
           const { rows: booked } = await client.query<BookedParty>(
             `SELECT party_size AS "partySize", status FROM reservations
              WHERE date = $1 AND slot_id = $2`,

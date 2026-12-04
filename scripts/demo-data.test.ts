@@ -66,6 +66,7 @@ const options = {
   today: "2026-12-04",
   hashPassword: async (password: string) => `hashed:${password}`,
   environment: "development",
+  databaseUrl: "postgresql://user:secret@localhost:5432/resaresto",
 };
 
 describe("seedDemoData", () => {
@@ -114,6 +115,37 @@ describe("seedDemoData", () => {
     await expect(
       seedDemoData(client, { ...options, environment: "production" }),
     ).rejects.toThrow("production");
+    expect(client.query).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "postgresql://user:secret@127.0.0.1/resaresto",
+    "postgresql://user:secret@[::1]:5432/resaresto",
+  ])("accepts the local database %s", async (databaseUrl) => {
+    await expect(
+      seedDemoData(fakeClient(), { ...options, databaseUrl }),
+    ).resolves.toBe(10);
+  });
+
+  it.each([
+    undefined,
+    "",
+    "pas une adresse",
+    "postgresql://user:secret@db.example.com:5432/resaresto",
+    "postgresql://user:secret@localhost.example.com/resaresto",
+    "postgresql://user:secret@localhost/resaresto?host=db.example.com",
+    "postgresql:///resaresto",
+  ])("refuses the database %j, even without NODE_ENV", async (databaseUrl) => {
+    const client = fakeClient();
+
+    const run = seedDemoData(client, {
+      ...options,
+      environment: undefined,
+      databaseUrl,
+    });
+
+    await expect(run).rejects.toThrow("base locale");
+    await expect(run).rejects.not.toThrow("secret");
     expect(client.query).not.toHaveBeenCalled();
   });
 });

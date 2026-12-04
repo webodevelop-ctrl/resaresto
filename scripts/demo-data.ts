@@ -75,6 +75,16 @@ export function demoReservations(today: string): DemoReservation[] {
   );
 }
 
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
+/** False unless the URL clearly names a database on this machine. */
+function isLocalDatabase(url: string | undefined): boolean {
+  if (!url || !URL.canParse(url)) return false;
+  const { hostname, searchParams } = new URL(url);
+  // `?host=` would override the host name when `pg` connects.
+  return LOCAL_HOSTS.includes(hostname) && !searchParams.has("host");
+}
+
 /**
  * Resets the demo data, all or nothing. It DELETES EVERY RESERVATION.
  * `client` must be a single connection, for the transaction to hold.
@@ -85,14 +95,23 @@ export async function seedDemoData(
     today,
     hashPassword,
     environment,
+    databaseUrl,
   }: {
     today: string;
     hashPassword: (password: string) => Promise<string>;
     environment: string | undefined;
+    databaseUrl: string | undefined;
   },
 ): Promise<number> {
   if (environment === "production") {
     throw new Error("Le seed est interdit en production.");
+  }
+  // NODE_ENV is often unset on a server: the database must be local too. The
+  // message leaves the URL out, as it carries a password.
+  if (!isLocalDatabase(databaseUrl)) {
+    throw new Error(
+      "Le seed est réservé à une base locale (localhost dans DATABASE_URL).",
+    );
   }
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const reservations = demoReservations(today);

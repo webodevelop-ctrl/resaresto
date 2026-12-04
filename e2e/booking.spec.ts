@@ -238,3 +238,35 @@ test("un créneau plein est affiché « Complet » et ne se choisit pas", async 
   await slotLabel(page, slot).click({ force: true });
   await expect(slotRadio(page, slot)).not.toBeChecked();
 });
+
+// The unit tests replace PostgreSQL: only here do the count and the lock run.
+test("une adresse e-mail ne garde que 3 réservations à venir", async ({
+  request,
+  booking,
+}) => {
+  const slot = await booking.freeSlot();
+  const email = booking.email();
+  // Its own address, so as not to use up the hourly quota of this machine:
+  // with no proxy in development, the header is taken as sent.
+  const ip = `test-${booking.tag}`;
+  const send = () =>
+    request.post("/api/reservations", {
+      headers: { "X-Forwarded-For": ip },
+      data: {
+        date: slot.date,
+        time: slot.time,
+        partySize: 1,
+        name: `${booking.tag} Limite`,
+        email,
+        phone: "01 99 00 11 22",
+      },
+    });
+
+  // All at once: the lock on the address must make them queue.
+  const responses = await Promise.all([send(), send(), send(), send(), send()]);
+
+  expect(responses.map((r) => r.status()).sort()).toEqual([
+    201, 201, 201, 429, 429,
+  ]);
+  expect(await booking.mine(slot.date)).toHaveLength(3);
+});

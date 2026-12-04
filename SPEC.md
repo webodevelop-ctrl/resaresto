@@ -64,6 +64,13 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 - Saisie par le personnel : plus de 8 personnes autorisé, dans la limite des places restantes **(défaut)**.
 - Nom : 100 caractères au plus. Téléphone : 6 à 30 caractères (chiffres, espaces, `( ) . -`, `+` initial) **(défaut)**.
 
+### Limites du formulaire public
+- Pas plus de **3 réservations à venir par adresse e-mail** : sont comptées les réservations `confirmed` d'aujourd'hui ou d'après, quelle que soit leur source.
+- Pas plus de **10 réservations par heure et par adresse IP** : seules les réservations réellement créées comptent **(défaut)**.
+- Au-delà, réponse 429 qui invite à appeler. La saisie par le personnel n'est pas limitée.
+- Le compteur par IP est en mémoire : il repart de zéro au redémarrage et suppose un seul processus **(défaut)**.
+- L'adresse IP est la dernière valeur de `X-Forwarded-For`. En production, un reverse proxy qui y ajoute l'adresse du client est **obligatoire** : sans lui, le client choisit cette valeur et contourne la limite.
+
 ### Statuts
 `confirmed` (confirmée), `cancelled` (annulée), `arrived` (arrivé), `no_show` (absent).
 
@@ -167,7 +174,7 @@ Les 40 créneaux (10 couverts chacun) sont créés par une migration **(défaut)
 - **efface toutes les réservations**, puis en crée dix sur les deux prochains jours d'ouverture, aujourd'hui compris ;
 - le premier jour : 6 couverts à 20h00 et un créneau complet (12h30) ; statuts variés, « arrivé » et « absent » seulement si ce jour est aujourd'hui **(défaut)**.
 
-La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production **(défaut)**.
+La commande peut être relancée sans créer de doublons. Elle refuse de s'exécuter en production, et sur toute base dont `DATABASE_URL` ne désigne pas `localhost`, `127.0.0.1` ou `::1`, même sans `NODE_ENV` **(défaut)**.
 
 ### API
 
@@ -191,7 +198,7 @@ Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposit
 
 Sur `POST /api/reservations`, la source (`online` ou `phone`) et les règles associées sont déduites de la session, jamais d'un champ envoyé par le client.
 
-Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 409 (créneau plein, transition interdite, e-mail déjà utilisé).
+Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 409 (créneau plein, transition interdite, e-mail déjà utilisé), 429 (limite du formulaire public atteinte).
 
 ### Sécurité et données personnelles **(défaut)**
 - Toutes les règles sont vérifiées côté serveur.
@@ -205,7 +212,7 @@ Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 
 - Mention sur le formulaire indiquant l'usage des données.
 - Secrets dans des variables d'environnement, jamais dans le dépôt.
 
-Pas de limite de requêtes pour l'instant.
+Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas pour l'instant.
 
 ## 8. Environnements et livraison
 
@@ -248,7 +255,8 @@ Direction décidée pour l'accueil : moderne et très aéré, grande photo en ou
 
 ## 12. À trancher avant la mise en ligne
 
-- Limite de requêtes sur la connexion et la réservation publique (écartée pour l'instant).
+- Limite de requêtes sur la connexion (écartée pour l'instant).
+- Reverse proxy qui écrit `X-Forwarded-For`, nécessaire à la limite par IP.
 - Durée de conservation des données clients et mentions légales.
 - Fermetures exceptionnelles : hors périmètre, donc le site accepte les réservations les jours fériés et pendant les congés dès qu'ils tombent du mardi au samedi.
 - Choix AWS, domaine et expéditeur des e-mails.

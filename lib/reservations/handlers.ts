@@ -1,17 +1,22 @@
+import { clientIp } from "@/lib/client-ip";
 import { failure, readJson } from "@/lib/http";
 import type { Mailer } from "@/lib/mailer";
+import type { RateLimiter } from "@/lib/rate-limit";
+import { restaurant } from "@/lib/restaurant";
 import type { GetStaffSession } from "@/lib/session";
 import { isDate } from "./dates";
 import type { ReservationsRepository } from "./repository";
 import { isStatus, transitionError } from "./status";
 import { createCancelToken, hashCancelToken } from "./token";
-import { validateReservation } from "./validation";
+import { ONLINE_UPCOMING_MAX, validateReservation } from "./validation";
 
 type Dependencies = {
   repository: ReservationsRepository;
   getSession: GetStaffSession;
   mailer: Pick<Mailer, "sendConfirmation">;
   today: () => string;
+  /** Online reservations per IP address. */
+  ipLimiter: RateLimiter;
 };
 
 const unauthorized = () => failure(401, "Connexion requise.");
@@ -23,6 +28,7 @@ export function createReservationsHandlers({
   getSession,
   mailer,
   today,
+  ipLimiter,
 }: Dependencies) {
   return {
     async GET(request: Request): Promise<Response> {
@@ -47,17 +53,43 @@ export function createReservationsHandlers({
       );
       if (!result.ok) return failure(400, result.error);
 
+      // Taken before writing, so that simultaneous requests cannot all pass.
+      const release =
+        source === "online" ? ipLimiter.take(clientIp(request)) : () => {};
+      if (!release) {
+        return failure(
+          429,
+          `Trop de réservations depuis votre connexion. Réessayez plus tard ou appelez le ${restaurant.phone}.`,
+        );
+      }
+
       // No address, no link: the reservation is cancelled by phone.
       const token = result.value.email ? createCancelToken() : null;
-      const reservation = await repository.create(
-        result.value,
-        token && hashCancelToken(token),
-      );
+      let reservation;
+      try {
+        reservation = await repository.create(
+          result.value,
+          token && hashCancelToken(token),
+          today(),
+        );
+      } catch (error) {
+        release();
+        throw error;
+      }
+      // Only the reservations actually made count.
+      if (!reservation || typeof reservation === "string") release();
       if (!reservation) return failure(400, "Créneau invalide.");
       if (reservation === "full") {
         return failure(
           409,
           "Ce créneau n'a plus assez de places. Choisissez-en un autre.",
+        );
+      }
+      // Not a 409: for the form, that means "choose another slot".
+      if (reservation === "email_limit") {
+        return failure(
+          429,
+          `Cette adresse e-mail a déjà ${ONLINE_UPCOMING_MAX} réservations à venir. Pour en ajouter une, appelez le ${restaurant.phone}.`,
         );
       }
 
