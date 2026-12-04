@@ -46,7 +46,7 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 
 ### Capacité
 - Capacité par créneau d'une **semaine type** (jour de semaine + heure), soit 40 valeurs. Valeur initiale : 10 couverts.
-- Chaque valeur est réglable séparément depuis l'espace personnel **(défaut)**. 0 ferme le créneau, chaque semaine.
+- Chaque valeur est réglable séparément depuis l'espace personnel **(défaut)**. 0 ferme le créneau, chaque semaine. Maximum 1000 couverts **(défaut)**.
 - Chaque créneau est indépendant : une table réservée à 12h00 n'occupe pas de place à 12h30.
 - Places restantes = capacité − somme des couverts des réservations non annulées de cette date et de ce créneau. Les réservations « arrivé » et « absent » comptent toujours.
 - La capacité ne peut jamais être dépassée par une nouvelle réservation, **y compris par le personnel**.
@@ -62,6 +62,7 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 ### Taille du groupe
 - En ligne : 1 à 8 personnes. Au-delà, le site invite à appeler le 01 99 00 12 34.
 - Saisie par le personnel : plus de 8 personnes autorisé, dans la limite des places restantes **(défaut)**.
+- Nom : 100 caractères au plus. Téléphone : 6 à 30 caractères (chiffres, espaces, `( ) . -`, `+` initial) **(défaut)**.
 
 ### Statuts
 `confirmed` (confirmée), `cancelled` (annulée), `arrived` (arrivé), `no_show` (absent).
@@ -110,6 +111,7 @@ Utilisable sur téléphone et tablette.
 - En développement, `npm run seed` crée un compte de démonstration. En production, le premier compte est créé par une commande dédiée sur le serveur **(défaut)**.
 - Un membre connecté ajoute un collègue en saisissant son e-mail et un mot de passe initial **(défaut)**.
 - Tous les membres ont les mêmes droits.
+- L'e-mail est enregistré en minuscules, sans espaces autour ; le mot de passe fait 128 caractères au plus **(défaut)**.
 
 Limite acceptée : sans retrait de compte ni changement de mot de passe, un ancien employé conserve son accès. Seule une intervention en base peut le couper.
 
@@ -146,7 +148,14 @@ Trois tables.
 Les 40 créneaux (10 couverts chacun) sont créés par une migration **(défaut)**.
 
 ### Données de démonstration
-`npm run seed` remplit la base avec un compte du personnel et des réservations fictives, dont certaines pour le jour même (s'il est ouvert), avec différents statuts et au moins un créneau complet **(défaut pour le contenu)**. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production **(défaut)**.
+`npm run seed` remet les données de démonstration à neuf, en une seule transaction :
+
+- crée le compte de démonstration s'il manque (un compte existant n'est pas modifié) ;
+- remet tous les créneaux à 10 couverts ;
+- **efface toutes les réservations**, puis en crée dix sur les deux prochains jours d'ouverture, aujourd'hui compris ;
+- le premier jour : 6 couverts à 20h00 et un créneau complet (12h30) ; statuts variés, « arrivé » et « absent » seulement si ce jour est aujourd'hui **(défaut)**.
+
+La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production **(défaut)**.
 
 ### API
 
@@ -171,6 +180,10 @@ Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 
 ### Sécurité et données personnelles **(défaut)**
 - Toutes les règles sont vérifiées côté serveur.
 - Mots de passe hachés (argon2id) ; session dans un cookie signé (sans table de sessions), `HttpOnly`, `Secure`, `SameSite=Lax`, valable 30 jours.
+- Le cookie est signé avec `SESSION_SECRET` (32 caractères minimum). Chaque requête vérifie que le compte existe encore : le supprimer en base coupe l'accès aussitôt.
+- La déconnexion efface le cookie du navigateur ; sans table de sessions, une copie du cookie reste valable jusqu'à son expiration.
+- Les corps JSON ne sont acceptés qu'avec `Content-Type: application/json` (protection contre les requêtes forgées).
+- Connexion : même réponse que le compte existe ou non ; succès et déconnexion répondent 204.
 - Seul le hachage des jetons d'annulation est stocké.
 - Requêtes SQL paramétrées.
 - Mention sur le formulaire indiquant l'usage des données.
