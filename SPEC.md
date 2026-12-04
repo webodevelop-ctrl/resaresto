@@ -1,0 +1,225 @@
+# RésaResto — Spécification
+
+Version 1 — 4 décembre 2026
+
+Les points marqués **(défaut)** n'ont pas été tranchés pendant l'entretien : ce sont des propositions, à confirmer ou corriger.
+
+## 1. Objectif
+
+Le site d'un seul restaurant, **Chez Lina**, bistrot à Paris, avec réservation en ligne confirmée automatiquement et un espace de gestion pour le personnel. Le projet s'appelle **RésaResto**.
+
+Interface et e-mails en français. Code (noms, commentaires, schéma) en anglais.
+
+## 2. Périmètre
+
+### Inclus
+- Accueil sans photo, soigné, utilisable sur téléphone : carte, horaires, adresse, téléphone.
+- Réservation en ligne sans compte client.
+- E-mail de confirmation avec lien d'annulation.
+- Espace personnel : comptes, réservations, saisie téléphonique, annulation, arrivé/absent, service du jour actualisé seul, réglage des capacités.
+
+### Hors périmètre
+- Plusieurs restaurants.
+- Photos, galerie, actualités.
+- Modification de la carte depuis l'interface (carte fixe).
+- Plan de salle, attribution de tables.
+- Fermetures ou capacités exceptionnelles pour une date précise (jours fériés, congés).
+- Modification d'une réservation (on annule et on recrée).
+- Suppression d'un compte, changement ou réinitialisation de mot de passe.
+- Paiement, acompte, empreinte bancaire, SMS, liste d'attente.
+
+## 3. Informations du restaurant (fictives)
+
+- Nom : Chez Lina
+- Adresse : 12 rue de l'Exemple, 75000 Paris
+- Téléphone : 01 99 00 12 34
+- Ouvert du mardi au samedi ; fermé dimanche et lundi.
+
+| Service | Créneaux |
+|---|---|
+| Midi | 12h00, 12h30, 13h00, 13h30 |
+| Soir | 19h30, 20h00, 20h30, 21h00 |
+
+La carte est inventée pour le projet (entrées, plats, desserts, prix en euros) et stockée dans un fichier du code.
+
+## 4. Règles de réservation
+
+### Capacité
+- Capacité par créneau d'une **semaine type** (jour de semaine + heure), soit 40 valeurs. Valeur initiale : 10 couverts.
+- Chaque valeur est réglable séparément depuis l'espace personnel **(défaut)**. 0 ferme le créneau, chaque semaine.
+- Chaque créneau est indépendant : une table réservée à 12h00 n'occupe pas de place à 12h30.
+- Places restantes = capacité − somme des couverts des réservations non annulées de cette date et de ce créneau. Les réservations « arrivé » et « absent » comptent toujours.
+- La capacité ne peut jamais être dépassée par une nouvelle réservation, **y compris par le personnel**.
+- Deux demandes simultanées ne doivent pas pouvoir dépasser la capacité.
+- Baisser une capacité n'annule aucune réservation existante ; le créneau n'en accepte simplement plus **(défaut)**.
+
+### Dates
+- « Aujourd'hui » se calcule dans le fuseau **Europe/Paris**.
+- Réservable d'aujourd'hui à aujourd'hui + 60 jours inclus, jamais un jour passé.
+- Seul le jour est vérifié, pas l'heure : tout créneau du jour reste réservable, même si son heure est passée (choix voulu).
+- Dimanche et lundi ne sont pas réservables.
+
+### Taille du groupe
+- En ligne : 1 à 8 personnes. Au-delà, le site invite à appeler le 01 99 00 12 34.
+- Saisie par le personnel : plus de 8 personnes autorisé, dans la limite des places restantes **(défaut)**.
+
+### Statuts
+`confirmed` (confirmée), `cancelled` (annulée), `arrived` (arrivé), `no_show` (absent).
+
+- Une réservation naît `confirmed`.
+- Le personnel peut passer `confirmed` à `arrived`, `no_show` ou `cancelled`.
+- `arrived` et `no_show` peuvent revenir à `confirmed` pour corriger une erreur **(défaut)**.
+- `cancelled` est définitif.
+- `arrived` et `no_show` ne sont possibles que le jour de la réservation ou après **(défaut)**.
+
+## 5. Parcours client
+
+### Pages
+- `/` : accueil (présentation, carte, horaires, adresse, téléphone, bouton « Réserver »).
+- `/reserver` : formulaire.
+- `/reservation/[token]` : voir sa réservation et l'annuler.
+
+### Réserver
+1. Choisir le nombre de personnes et la date.
+2. Choisir un créneau parmi ceux qui ont assez de places ; les autres apparaissent complets.
+3. Saisir nom, e-mail, téléphone (obligatoires) et une note (facultative, 500 caractères max **(défaut)**).
+4. Valider : la réservation est confirmée immédiatement, un récapitulatif s'affiche et l'e-mail part.
+
+Si le créneau s'est rempli entre-temps, un message clair le dit, la saisie est conservée et un autre créneau peut être choisi.
+
+Si l'envoi de l'e-mail échoue, la réservation reste valable ; l'écran le signale et invite à appeler pour annuler **(défaut)**.
+
+### Annuler
+- Le lien de l'e-mail contient un jeton aléatoire non devinable.
+- Ouvrir le lien affiche la réservation ; l'annulation demande un clic de confirmation (un antivirus de messagerie qui visite le lien n'annule rien).
+- Possible jusqu'au jour de la réservation inclus, si elle est encore `confirmed`.
+- L'annulation libère les places. Aucun e-mail d'annulation **(défaut)**.
+
+## 6. Espace personnel
+
+Utilisable sur téléphone et tablette.
+
+| Page | Contenu |
+|---|---|
+| `/login` | Connexion |
+| `/dashboard` | Service du jour, autres dates, saisie téléphonique, équipe **(défaut pour la répartition)** |
+| `/dashboard/creneaux` | Capacités de la semaine type |
+
+### Comptes
+- Un compte par membre : e-mail (unique) et mot de passe (12 caractères minimum **(défaut)**).
+- En développement, `npm run seed` crée un compte de démonstration. En production, le premier compte est créé par une commande dédiée sur le serveur **(défaut)**.
+- Un membre connecté ajoute un collègue en saisissant son e-mail et un mot de passe initial **(défaut)**.
+- Tous les membres ont les mêmes droits.
+
+Limite acceptée : sans retrait de compte ni changement de mot de passe, un ancien employé conserve son accès. Seule une intervention en base peut le couper.
+
+### Fonctions
+- **Connexion.**
+- **Service du jour** : réservations du jour, groupées par midi/soir puis par créneau, avec nom, couverts, téléphone, note, statut et total de couverts / capacité. Actions : arrivé, absent, annuler (avec confirmation).
+- **Autres dates** : consulter les réservations d'une date, passée ou future.
+- **Nouvelle réservation (téléphone)** : date, créneau, couverts, nom et téléphone obligatoires, e-mail et note facultatifs **(défaut)**. Si l'e-mail est saisi, la confirmation est envoyée. Un créneau sans assez de places est **refusé**. Mêmes règles de dates qu'en ligne.
+- **Capacités** : grille de la semaine type.
+- **Équipe** : liste des membres, ajout d'un collègue.
+
+### Actualisation automatique
+Le service du jour se met à jour sans rechargement : les nouvelles réservations, annulations et changements de statut apparaissent en **10 secondes au plus** **(défaut)**, par interrogation régulière de l'API. Une perte de connexion est signalée à l'écran. Après minuit, l'écran passe au nouveau jour.
+
+## 7. Technique
+
+- Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui.
+- API REST (route handlers).
+- PostgreSQL avec `pg` (sans ORM) et migrations SQL versionnées.
+- E-mails SMTP avec nodemailer ; Mailpit en local.
+- Tests : Vitest (règles et API), Playwright (parcours).
+- Docker, GitHub Actions, puis AWS.
+
+### Données
+
+Trois tables.
+
+| Table | Champs principaux |
+|---|---|
+| `users` | id, email (unique), password_hash, created_at |
+| `slots` | id, weekday, time, capacity — unique (weekday, time) |
+| `reservations` | id, slot_id, date, party_size, name, email (nullable), phone, note, status, source (`online` / `phone`), cancel_token_hash, created_at, updated_at |
+
+Les 40 créneaux (10 couverts chacun) sont créés par une migration **(défaut)**.
+
+### Données de démonstration
+`npm run seed` remplit la base avec un compte du personnel et des réservations fictives, dont certaines pour le jour même (s'il est ouvert), avec différents statuts et au moins un créneau complet **(défaut pour le contenu)**. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production **(défaut)**.
+
+### API
+
+Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposition **(défaut)**.
+
+| Méthode et route | Rôle | Accès |
+|---|---|---|
+| `POST /api/auth`, `DELETE /api/auth` | Connexion, déconnexion | public / personnel |
+| `GET /api/users`, `POST /api/users` | Équipe : liste, ajout | personnel |
+| `GET /api/slots`, `PUT /api/slots` | Capacités de la semaine type | personnel |
+| `GET /api/availability?date=&partySize=` | Créneaux et disponibilité | public |
+| `POST /api/reservations` | Réserver en ligne, ou saisie téléphonique si connecté | public / personnel |
+| `GET /api/reservations?date=` | Liste d'une date | personnel |
+| `PATCH /api/reservations/:id` | Changer le statut | personnel |
+| `GET /api/reservations/token/:token` | Lire sa réservation | jeton |
+| `DELETE /api/reservations/token/:token` | Annuler (statut `cancelled`, rien n'est effacé) | jeton |
+
+Sur `POST /api/reservations`, la source (`online` ou `phone`) et les règles associées sont déduites de la session, jamais d'un champ envoyé par le client.
+
+Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 409 (créneau plein, transition interdite, e-mail déjà utilisé).
+
+### Sécurité et données personnelles **(défaut)**
+- Toutes les règles sont vérifiées côté serveur.
+- Mots de passe hachés (argon2id) ; session dans un cookie signé (sans table de sessions), `HttpOnly`, `Secure`, `SameSite=Lax`, valable 30 jours.
+- Seul le hachage des jetons d'annulation est stocké.
+- Requêtes SQL paramétrées.
+- Mention sur le formulaire indiquant l'usage des données.
+- Secrets dans des variables d'environnement, jamais dans le dépôt.
+
+Pas de limite de requêtes pour l'instant.
+
+## 8. Environnements et livraison
+
+1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit).
+2. **Staging local** : image de production dans Docker, base séparée, Mailpit.
+3. **CI** : GitHub Actions exécute lint, vérification des types, Vitest, Playwright et construction de l'image.
+4. **Production** : AWS, en fin de projet. Services, région, nom de domaine et fournisseur SMTP à choisir à ce moment-là.
+
+## 9. Design
+
+La direction visuelle sera décidée à une **étape de design dédiée**, avant la réalisation des écrans. Contraintes déjà fixées : accueil sans photo, très beau, lisible et utilisable sur téléphone. Accessibilité visée : contrastes suffisants, navigation au clavier, champs étiquetés **(défaut)**.
+
+## 10. Étapes
+
+1. Socle : projet, Docker, migrations, CI.
+2. Règles de réservation et API, avec tests.
+3. Design.
+4. Accueil, réservation, e-mail, annulation.
+5. Espace personnel.
+6. Staging local et recette.
+7. Mise en ligne sur AWS.
+
+## 11. Critères d'acceptation
+
+- [ ] L'accueil affiche carte, horaires, adresse et téléphone, sans image photographique, sans défilement horizontal à 360 px de large.
+- [ ] Une réservation valide est confirmée immédiatement et l'e-mail apparaît dans Mailpit.
+- [ ] Un créneau à 10 couverts réservés refuse un 11e, en ligne comme au téléphone.
+- [ ] Deux réservations simultanées pour les dernières places : une seule réussit.
+- [ ] Dimanche, lundi, jour passé et J+61 sont refusés ; J et J+60 acceptés (mardi à samedi).
+- [ ] Un créneau du jour dont l'heure est passée reste réservable.
+- [ ] 9 personnes en ligne : refus avec invitation à appeler.
+- [ ] Le lien d'annulation libère les places après confirmation ; sa simple ouverture ne change rien.
+- [ ] Le lien n'annule plus après le jour de la réservation, ni si elle est marquée arrivé ou absent.
+- [ ] Une réservation faite en ligne apparaît sur le service du jour ouvert, sans rechargement, en 10 secondes au plus.
+- [ ] Le personnel peut marquer arrivé ou absent, annuler et saisir une réservation.
+- [ ] Un changement de capacité d'un créneau n'affecte que ce jour de semaine et cette heure.
+- [ ] Un membre ajoute un collègue, qui peut se connecter.
+- [ ] `/dashboard`, `/dashboard/creneaux` et les routes réservées au personnel sont inaccessibles sans connexion.
+- [ ] Sur une base migrée, `npm run seed` fournit des données de démonstration utilisables.
+
+## 12. À trancher avant la mise en ligne
+
+- Limite de requêtes sur la connexion et la réservation publique (écartée pour l'instant).
+- Durée de conservation des données clients et mentions légales.
+- Fermetures exceptionnelles : hors périmètre, donc le site accepte les réservations les jours fériés et pendant les congés dès qu'ils tombent du mardi au samedi.
+- Choix AWS, domaine et expéditeur des e-mails.
