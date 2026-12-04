@@ -13,14 +13,14 @@ Interface et e-mails en français. Code (noms, commentaires, schéma) en anglais
 ## 2. Périmètre
 
 ### Inclus
-- Accueil sans photo, soigné, utilisable sur téléphone : carte, horaires, adresse, téléphone.
+- Accueil soigné, avec des photos d'illustration, utilisable sur téléphone : carte, horaires, adresse (avec lien d'itinéraire), téléphone.
 - Réservation en ligne sans compte client.
 - E-mail de confirmation avec lien d'annulation.
 - Espace personnel : comptes, réservations, saisie téléphonique, annulation, arrivé/absent, service du jour actualisé seul, réglage des capacités.
 
 ### Hors périmètre
 - Plusieurs restaurants.
-- Photos, galerie, actualités.
+- Galerie, actualités, gestion des photos depuis l'interface.
 - Modification de la carte depuis l'interface (carte fixe).
 - Plan de salle, attribution de tables.
 - Fermetures ou capacités exceptionnelles pour une date précise (jours fériés, congés).
@@ -40,7 +40,7 @@ Interface et e-mails en français. Code (noms, commentaires, schéma) en anglais
 | Midi | 12h00, 12h30, 13h00, 13h30 |
 | Soir | 19h30, 20h00, 20h30, 21h00 |
 
-La carte est inventée pour le projet (entrées, plats, desserts, prix en euros) et stockée dans un fichier du code.
+La carte est inventée pour le projet (entrées, plats, desserts, prix en euros) et stockée dans un fichier du code (`lib/menu.ts`).
 
 ## 4. Règles de réservation
 
@@ -79,6 +79,7 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 - `/` : accueil (présentation, carte, horaires, adresse, téléphone, bouton « Réserver »).
 - `/reserver` : formulaire.
 - `/reservation/[token]` : voir sa réservation et l'annuler.
+- Toute autre adresse : « Page introuvable » en français, avec le téléphone et un retour à l'accueil.
 
 ### Réserver
 1. Choisir le nombre de personnes et la date.
@@ -122,6 +123,8 @@ Limite acceptée : sans retrait de compte ni changement de mot de passe, un anci
 - **Nouvelle réservation (téléphone)** : date, créneau, couverts, nom et téléphone obligatoires, e-mail et note facultatifs **(défaut)**. Si l'e-mail est saisi, la confirmation est envoyée. Un créneau sans assez de places est **refusé**. Mêmes règles de dates qu'en ligne.
 - **Capacités** : grille de la semaine type.
 - **Équipe** : liste des membres, ajout d'un collègue.
+
+Organisation de `/dashboard` : le service du jour d'abord, avec le choix de la date ; « Nouvelle réservation » déplie le formulaire ; l'équipe est repliée en bas. Une réservation arrivée ou absente propose « Remettre en confirmée ».
 
 ### Actualisation automatique
 Le service du jour se met à jour sans rechargement : les nouvelles réservations, annulations et changements de statut apparaissent en **10 secondes au plus** **(défaut)**, par interrogation régulière de l'API. Une perte de connexion est signalée à l'écran. Après minuit, l'écran passe au nouveau jour.
@@ -200,7 +203,7 @@ Pas de limite de requêtes pour l'instant.
 
 ## 9. Design
 
-La direction visuelle sera décidée à une **étape de design dédiée**, avant la réalisation des écrans. Contraintes déjà fixées : accueil sans photo, très beau, lisible et utilisable sur téléphone. Accessibilité visée : contrastes suffisants, navigation au clavier, champs étiquetés **(défaut)**.
+Direction décidée pour l'accueil : moderne et très aéré, grande photo en ouverture, « Chez Lina » en très grand, typographie contemporaine affirmée, un seul accent bleu franc, « Réserver une table » toujours à portée (collé en bas sur téléphone, avec « Appeler »), apparitions discrètes au défilement ; ni rétro, ni cadres, ni dégradés, ni effet de verre. Les photos (`public/photos/`, sources dans `sources.md`) sont d'illustration et signalées comme telles. Accessibilité visée : WCAG 2.2 niveau AA (contrastes, navigation au clavier, champs étiquetés notamment). Les textes vouvoient, sur un ton simple et chaleureux. En cas d'arbitrage, le client passe avant le personnel. Le contexte produit pour le design est résumé dans `PRODUCT.md`.
 
 ## 10. Étapes
 
@@ -214,7 +217,7 @@ La direction visuelle sera décidée à une **étape de design dédiée**, avant
 
 ## 11. Critères d'acceptation
 
-- [ ] L'accueil affiche carte, horaires, adresse et téléphone, sans image photographique, sans défilement horizontal à 360 px de large.
+- [ ] L'accueil affiche carte, horaires, adresse et téléphone, avec la mention « Photos d'illustration », sans défilement horizontal à 360 px de large.
 - [ ] Une réservation valide est confirmée immédiatement et l'e-mail apparaît dans Mailpit.
 - [ ] Un créneau à 10 couverts réservés refuse un 11e, en ligne comme au téléphone.
 - [ ] Deux réservations simultanées pour les dernières places : une seule réussit.

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T10:35:00Z",
+  "title": "Design System: Chez Lina",
+  "extensions": {
+    "colorMeta": {
+      "bleu-franc": { "role": "primary", "displayName": "Bleu franc", "canonical": "oklch(0.49 0.25 264)", "tonalRamp": ["oklch(0.15 0.1 264)", "oklch(0.26 0.163 264)", "oklch(0.37 0.213 264)", "oklch(0.49 0.25 264)", "oklch(0.6 0.225 264)", "oklch(0.72 0.163 264)", "oklch(0.84 0.1 264)", "oklch(0.95 0.038 264)"] },
+      "bleu-appuye": { "role": "primary", "displayName": "Bleu appuyé", "canonical": "oklch(0.4 0.23 264)", "tonalRamp": ["oklch(0.15 0.092 264)", "oklch(0.26 0.15 264)", "oklch(0.37 0.196 264)", "oklch(0.49 0.23 264)", "oklch(0.6 0.207 264)", "oklch(0.72 0.15 264)", "oklch(0.84 0.092 264)", "oklch(0.95 0.035 264)"] },
+      "bleu-pale": { "role": "primary", "displayName": "Bleu pâle", "canonical": "oklch(0.94 0.03 264)", "tonalRamp": ["oklch(0.15 0.048 264)", "oklch(0.26 0.078 264)", "oklch(0.37 0.102 264)", "oklch(0.49 0.12 264)", "oklch(0.6 0.108 264)", "oklch(0.72 0.078 264)", "oklch(0.84 0.048 264)", "oklch(0.95 0.018 264)"] },
+      "blanc": { "role": "neutral", "displayName": "Blanc", "canonical": "oklch(1 0 0)", "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.26 0 0)", "oklch(0.37 0 0)", "oklch(0.49 0 0)", "oklch(0.6 0 0)", "oklch(0.72 0 0)", "oklch(0.84 0 0)", "oklch(0.95 0 0)"] },
+      "encre": { "role": "neutral", "displayName": "Encre", "canonical": "oklch(0.17 0.015 265)", "tonalRamp": ["oklch(0.15 0.006 265)", "oklch(0.26 0.01 265)", "oklch(0.37 0.013 265)", "oklch(0.49 0.015 265)", "oklch(0.6 0.014 265)", "oklch(0.72 0.01 265)", "oklch(0.84 0.006 265)", "oklch(0.95 0.002 265)"] },
+      "encre-douce": { "role": "neutral", "displayName": "Encre douce", "canonical": "oklch(0.43 0.02 265)", "tonalRamp": ["oklch(0.15 0.008 265)", "oklch(0.26 0.013 265)", "oklch(0.37 0.017 265)", "oklch(0.49 0.02 265)", "oklch(0.6 0.018 265)", "oklch(0.72 0.013 265)", "oklch(0.84 0.008 265)", "oklch(0.95 0.003 265)"] },
+      "voile": { "role": "neutral", "displayName": "Voile", "canonical": "rgb(0 0 0 / 0.55)", "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.26 0 0)", "oklch(0.37 0 0)", "oklch(0.49 0 0)", "oklch(0.6 0 0)", "oklch(0.72 0 0)", "oklch(0.84 0 0)", "oklch(0.95 0 0)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Le nom sur la photo d'ouverture." },
+      "headline": { "displayName": "Headline", "purpose": "Titres de section et du bloc final." },
+      "statement": { "displayName": "Statement", "purpose": "Accroche après l'ouverture." },
+      "item": { "displayName": "Item", "purpose": "Noms des plats." },
+      "title": { "displayName": "Title", "purpose": "Intertitres." },
+      "body-large": { "displayName": "Body large", "purpose": "Paragraphe d'introduction." },
+      "body": { "displayName": "Body", "purpose": "Texte courant." },
+      "label": { "displayName": "Label", "purpose": "Libellés de bouton." },
+      "nav": { "displayName": "Nav", "purpose": "Liens d'en-tête." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "rise", "value": "1s cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrée du nom : fondu et montée de 0.12em." },
+      { "name": "reveal", "value": "linear, animation-timeline: view(), range entry 0% entry 14rem", "purpose": "Fondu et montée de 2rem au défilement." },
+      { "name": "color-transition", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Survol des boutons." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton bleu",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action de réservation, en-tête.",
+      "html": "<a href=\"#\" class=\"ds-btn\">Réserver une table</a>",
+      "css": ".ds-btn { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; font-size: 1rem; font-weight: 800; background: oklch(0.49 0.25 264); color: #fff; border-radius: 0; text-decoration: none; transition: background-color .15s cubic-bezier(.4,0,.2,1); } .ds-btn:hover { background: oklch(0.4 0.23 264); } .ds-btn:focus-visible { outline: 3px solid oklch(0.49 0.25 264); outline-offset: 3px; }"
+    },
+    {
+      "name": "Bouton bleu grand",
+      "kind": "button",
+      "refersTo": "button-primary-large",
+      "description": "Héros et barre mobile ; focus blanc sur la photo.",
+      "html": "<a href=\"#\" class=\"ds-btn-lg\">Réserver une table</a>",
+      "css": ".ds-btn-lg { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 36px; font-size: 1.125rem; font-weight: 800; background: oklch(0.49 0.25 264); color: #fff; border-radius: 0; text-decoration: none; transition: background-color .15s cubic-bezier(.4,0,.2,1); } .ds-btn-lg:hover { background: oklch(0.4 0.23 264); } .ds-btn-lg:focus-visible { outline: 3px solid oklch(0.49 0.25 264); outline-offset: 3px; }"
+    },
+    {
+      "name": "Bouton inversé",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Sur le bloc bleu uniquement.",
+      "html": "<div class=\"ds-on-blue\"><a href=\"#\" class=\"ds-btn-inv\">Réserver une table</a></div>",
+      "css": ".ds-on-blue { background: oklch(0.49 0.25 264); padding: 24px; } .ds-btn-inv { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; min-height: 64px; padding: 0 40px; font-size: 1.25rem; font-weight: 800; background: #fff; color: oklch(0.49 0.25 264); border-radius: 0; text-decoration: none; transition: background-color .15s cubic-bezier(.4,0,.2,1); } .ds-btn-inv:hover { background: oklch(0.94 0.03 264); } .ds-btn-inv:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "En-tête",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Nom et ancres sur fond blanc.",
+      "html": "<header class=\"ds-head\"><strong class=\"ds-brand\">Chez Lina</strong><nav class=\"ds-nav\"><a href=\"#\">Carte</a><a href=\"#\">Infos</a></nav></header>",
+      "css": ".ds-head { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 80px; padding: 0 48px; background: #fff; color: oklch(0.17 0.015 265); } .ds-brand { font-size: 1.25rem; font-weight: 900; letter-spacing: -.03em; } .ds-nav { display: flex; gap: 36px; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: inherit; text-decoration: none; text-underline-offset: 4px; } .ds-nav a:hover { text-decoration: underline; } .ds-nav a:focus-visible { outline: 3px solid oklch(0.49 0.25 264); outline-offset: 3px; }"
+    },
+    {
+      "name": "Liste de la carte",
+      "kind": "custom",
+      "description": "Plats en grand, prix à droite, sans filet.",
+      "html": "<div class=\"ds-menu\"><h3>Entrées</h3><ul><li><span class=\"ds-dish\">Salade de crudités aux herbes</span><span class=\"ds-price\">9 €</span></li><li><span class=\"ds-dish\">Œufs mayonnaise</span><span class=\"ds-price\">7 €</span></li></ul></div>",
+      "css": ".ds-menu { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; color: oklch(0.17 0.015 265); } .ds-menu h3 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; } .ds-menu ul { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 28px; } .ds-menu li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; } .ds-dish { font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 500; line-height: 1.25; letter-spacing: -.02em; } .ds-price { flex-shrink: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Bloc final",
+      "kind": "custom",
+      "refersTo": "closing-block",
+      "description": "Aplat bleu qui clôt la page.",
+      "html": "<section class=\"ds-close\"><h2>Votre table vous attend</h2><p>Réservation possible jusqu’à 60 jours à l’avance.</p><a href=\"#\">Réserver une table</a></section>",
+      "css": ".ds-close { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; background: oklch(0.49 0.25 264); color: #fff; padding: 96px 20px; } .ds-close h2 { margin: 0; max-width: 11ch; font-size: clamp(3rem, 9vw, 7.5rem); line-height: .92; font-weight: 900; letter-spacing: -.04em; } .ds-close p { margin: 32px 0 0; font-size: 1.25rem; } .ds-close a { display: inline-flex; align-items: center; min-height: 64px; margin-top: 48px; padding: 0 40px; background: #fff; color: oklch(0.49 0.25 264); font-size: 1.25rem; font-weight: 800; text-decoration: none; transition: background-color .15s; } .ds-close a:hover { background: oklch(0.94 0.03 264); } .ds-close a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La salle le soir, puis l'air blanc",
+    "overview": "Une grande photo de salle, sombre et chaude, ouvre la page, avec le nom du restaurant d'un bord à l'autre. Ensuite tout est blanc, très aéré, écrit dans une encre presque noire. La couleur vient des photos ; l'interface n'ajoute qu'un bleu franc, réservé à ce sur quoi on agit et au bloc final.\n\nLa typographie porte la hiérarchie à elle seule : une seule famille, de 400 à 900, avec de grands écarts de taille et un interlettrage resserré sur les grands corps. Les angles sont droits, les photos n'ont pas de cadre, les surfaces sont plates.\n\nCe système exclut le rétro, les cadres, les dégradés et l'effet de verre, ainsi que le héros coupé en deux et la rangée de cartes.\n\nIl est relevé sur la seule page construite à ce jour, l'accueil `/`. Les champs de formulaire, messages d'erreur et vues du personnel n'existent pas encore et ne sont donc pas décrits.",
+    "keyCharacteristics": [
+      "Blanc, encre presque noire, un seul bleu franc.",
+      "Schibsted Grotesk seule, du corps courant au nom plein cadre.",
+      "Angles droits, aucune ombre, aucune bordure décorative.",
+      "Photos sans cadre, souvent à bord perdu, en alternance gauche et droite.",
+      "Beaucoup de vide entre les sections.",
+      "Apparitions discrètes, coupées quand le mouvement est réduit."
+    ],
+    "rules": [
+      { "name": "La règle du bleu", "body": "Le bleu ne sert qu'aux actions et au bloc final. Les états d'interaction (focus, sélection) en font partie. Il ne colore ni titre, ni prix, ni lien de texte, ni ornement.", "section": "colors" },
+      { "name": "La règle de l'inversion", "body": "Sur le bleu, tout s'inverse : texte blanc, bouton blanc à libellé bleu, anneau de focus blanc, sélection blanche à texte bleu. Sur la photo voilée, le focus du bouton est blanc aussi.", "section": "colors" },
+      { "name": "La règle des chiffres alignés", "body": "Prix, heures et numéros de téléphone mis en avant utilisent les chiffres tabulaires.", "section": "typography" },
+      { "name": "La règle de l'équilibre", "body": "Les titres `h1` à `h3` sont équilibrés (`text-wrap: balance`), les paragraphes évitent les veuves (`text-wrap: pretty`).", "section": "typography" },
+      { "name": "La règle de l'aplat", "body": "Une surface se distingue par sa couleur pleine, jamais par une ombre, un flou ou un dégradé.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** réserver le bleu franc aux actions et au bloc final.",
+      "**Do** garder des angles droits (0px) sur toute surface.",
+      "**Do** poser les photos sans cadre, à bord perdu quand la composition le permet.",
+      "**Do** hiérarchiser par la taille et la graisse de Schibsted Grotesk.",
+      "**Do** mettre un voile noir uni (55 %) sous tout texte blanc posé sur une photo.",
+      "**Do** inverser texte, bouton et focus sur le fond bleu.",
+      "**Do** garder des cibles d'au moins 44px et un focus visible de 3px.",
+      "**Do** couper les animations quand le mouvement est réduit."
+    ],
+    "donts": [
+      "**Don't** ajouter une seconde couleur d'accent ou une seconde famille de caractères.",
+      "**Don't** utiliser de dégradé, d'effet de verre ni d'ornement rétro.",
+      "**Don't** encadrer les photos ni les contenus.",
+      "**Don't** ajouter d'ombre portée.",
+      "**Don't** couper le héros en deux ni aligner une rangée de cartes.",
+      "**Don't** reprendre les jetons shadcn inutilisés (`sidebar`, `chart`, `.dark`, `--radius`) comme s'ils décrivaient ce système."
+    ]
+  }
+}
