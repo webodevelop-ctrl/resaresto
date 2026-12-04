@@ -27,5 +27,9 @@ export function transitionError(
   if (!TRANSITIONS[from].includes(to)) {
     return "Ce changement de statut n'est pas autorisé.";
   }
+  // Nobody has come, or failed to come, before the day itself.
+  if ((to === "arrived" || to === "no_show") && date > today) {
+    return "« Arrivé » et « Absent » ne sont possibles qu'à partir du jour de la réservation.";
+  }
   return null;
 }

@@ -160,6 +160,21 @@ describe("PATCH /api/reservations/:id", () => {
     expect((await response.json()).reservation.status).toBe("arrived");
   });
 
+  it.each(["arrived", "no_show"])(
+    "refuses %s before the day of the reservation",
+    async (status) => {
+      const { post, patch, stored } = setup();
+      await post({ date: "2026-12-05" }); // today is 2026-12-04
+
+      const response = await patch("1", status);
+
+      expect({ code: response.status, status: stored[0].status }).toEqual({
+        code: 409,
+        status: "confirmed",
+      });
+    },
+  );
+
   it("keeps a cancellation final", async () => {
     const { post, patch, stored } = setup();
     await post();
