@@ -1,0 +1,12 @@
+{
+  "image": "resaresto:staging",
+  "container": "resaresto-staging",
+  "port": 3001,
+  "databaseHost": "host.docker.internal",
+  "env": {
+    "TZ": "Europe/Paris",
+    "APP_URL": "http://localhost:3001",
+    "SMTP_HOST": "host.docker.internal",
+    "SMTP_PORT": "1025"
+  }
+}

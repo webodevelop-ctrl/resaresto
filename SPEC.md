@@ -178,7 +178,7 @@ La commande peut être relancée sans créer de doublons. Elle refuse de s'exéc
 
 ### API
 
-Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposition **(défaut)**.
+Six groupes de routes. Le détail des méthodes et sous-routes est une proposition **(défaut)**.
 
 | Méthode et route | Rôle | Accès |
 |---|---|---|
@@ -191,8 +191,11 @@ Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposit
 | `PATCH /api/reservations/:id` | Changer le statut | personnel |
 | `GET /api/reservations/token/:token` | Lire sa réservation | jeton |
 | `DELETE /api/reservations/token/:token` | Annuler (statut `cancelled`, rien n'est effacé) | jeton |
+| `GET /api/health` | État de l'application et de la base | public |
 
 `GET /api/availability` répond `{ "slots": [{ "time": "20:00", "available": true }] }`, sans le nombre de places restantes. Il applique les règles de dates et refuse (400) un `partySize` hors de 1 à 8, même connecté **(défaut)**.
+
+`GET /api/health` répond 200 `{ "status": "ok" }` si la base exécute une requête, sinon 503 `{ "status": "error" }`, y compris sans réponse après 3 secondes **(défaut)**. La réponse ne détaille pas l'erreur, écrite dans le journal.
 
 `POST /api/reservations` répond `{ reservation, emailSent }`. `GET /api/reservations/token/:token` répond `{ reservation, cancellable }` ; `DELETE` y ajoute `emailSent`.
 
