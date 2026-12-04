@@ -1,3 +1,4 @@
+import { bookedCovers, remainingSeats } from "@/lib/booking-rule";
 import { isoWeekday } from "@/lib/reservations/dates";
 import type { Reservation } from "@/lib/reservations/repository";
 import type { Slot } from "@/lib/slots/repository";
@@ -13,18 +14,10 @@ export const slotsOfDate = (slots: Slot[], date: string) =>
 export const reservationsAt = (reservations: Reservation[], time: string) =>
   reservations.filter((reservation) => reservation.time === time);
 
-/** Covers of every reservation that is not cancelled (SPEC.md §4). */
-export const bookedCovers = (reservations: Reservation[]) =>
-  reservations
-    .filter((reservation) => reservation.status !== "cancelled")
-    .reduce((total, reservation) => total + reservation.partySize, 0);
+export { bookedCovers };
 
-/** Never negative: a lowered capacity keeps existing reservations. */
 export const placesLeft = (slot: Slot, reservations: Reservation[]) =>
-  Math.max(
-    slot.capacity - bookedCovers(reservationsAt(reservations, slot.time)),
-    0,
-  );
+  remainingSeats(slot.capacity, reservationsAt(reservations, slot.time));
 
 export const formatTime = (time: string) => time.replace(":", "h");
 

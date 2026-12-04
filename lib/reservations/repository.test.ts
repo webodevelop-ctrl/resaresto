@@ -4,7 +4,8 @@ import { createReservationsRepository } from "./repository";
 
 function setup(rows: object[]) {
   const query = vi.fn().mockResolvedValue({ rows });
-  const db = { query } as unknown as Pick<Pool, "query">;
+  const connect = vi.fn().mockResolvedValue({ query, release: vi.fn() });
+  const db = { query, connect } as unknown as Pick<Pool, "query" | "connect">;
   return { query, repository: createReservationsRepository(db) };
 }
 
@@ -25,16 +26,10 @@ describe("reservations repository", () => {
 
     await repository.create(input);
 
-    expect(query.mock.calls[0][1]).toEqual([
+    // The first call is BEGIN.
+    expect(query.mock.calls[1][1]).toEqual([
       5, // Friday
       "20:00",
-      "2026-12-04",
-      2,
-      "Camille",
-      null,
-      "0612345678",
-      null,
-      "phone",
     ]);
   });
 

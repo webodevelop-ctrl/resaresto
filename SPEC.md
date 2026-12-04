@@ -176,6 +176,8 @@ Cinq groupes de routes. Le détail des méthodes et sous-routes est une proposit
 | `GET /api/reservations/token/:token` | Lire sa réservation | jeton |
 | `DELETE /api/reservations/token/:token` | Annuler (statut `cancelled`, rien n'est effacé) | jeton |
 
+`GET /api/availability` répond `{ "slots": [{ "time": "20:00", "available": true }] }`, sans le nombre de places restantes. Il applique les règles de dates et refuse (400) un `partySize` hors de 1 à 8, même connecté **(défaut)**.
+
 Sur `POST /api/reservations`, la source (`online` ou `phone`) et les règles associées sont déduites de la session, jamais d'un champ envoyé par le client.
 
 Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 409 (créneau plein, transition interdite, e-mail déjà utilisé).

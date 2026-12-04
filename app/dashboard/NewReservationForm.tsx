@@ -90,8 +90,8 @@ export default function NewReservationForm({
       setPending(false);
     };
 
-    // Read again just before sending: the slot may have filled up. The API
-    // does not check capacity yet, so this is the only guard.
+    // Read again just before sending: the slot may have filled up, and this
+    // says how many places are left. The API has the final word on capacity.
     const fresh = await api<{ reservations: Reservation[] }>(url);
     if (!fresh.ok) return fail(fresh.error);
     const slot = choices.find((choice) => choice.time === time);

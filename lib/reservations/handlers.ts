@@ -45,6 +45,12 @@ export function createReservationsHandlers({
 
       const reservation = await repository.create(result.value);
       if (!reservation) return failure(400, "Créneau invalide.");
+      if (reservation === "full") {
+        return failure(
+          409,
+          "Ce créneau n'a plus assez de places. Choisissez-en un autre.",
+        );
+      }
 
       return Response.json({ reservation }, { status: 201, headers: noStore });
     },

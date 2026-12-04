@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { type BookedParty, canBook } from "@/lib/booking-rule";
 import { isoWeekday } from "./dates";
 import type { Status } from "./status";
 import type { NewReservation } from "./validation";
@@ -8,8 +9,11 @@ export type Reservation = NewReservation & { id: number; status: Status };
 export type ReservationsRepository = {
   listByDate: (date: string) => Promise<Reservation[]>;
   find: (id: number) => Promise<Reservation | null>;
-  /** Null when the week has no slot at that day and time. */
-  create: (input: NewReservation) => Promise<Reservation | null>;
+  /**
+   * "full" when the slot lacks seats on that date, null when the week has no
+   * slot at that day and time.
+   */
+  create: (input: NewReservation) => Promise<Reservation | "full" | null>;
   /** Null when the status is no longer `from`. */
   updateStatus: (
     id: number,
@@ -24,7 +28,7 @@ const SELECT = `SELECT r.id, r.date, to_char(s.time, 'HH24:MI') AS time,
 const JOIN = "JOIN slots s ON s.id = r.slot_id";
 
 export function createReservationsRepository(
-  db: Pick<Pool, "query">,
+  db: Pick<Pool, "query" | "connect">,
 ): ReservationsRepository {
   const rows = async (sql: string, values: unknown[]) =>
     (await db.query<Reservation>(sql, values)).rows;
@@ -45,31 +49,66 @@ export function createReservationsRepository(
       return row ?? null;
     },
 
-    // TODO: refuse a reservation that exceeds the slot's capacity (SPEC.md §4).
     async create(input) {
-      const [row] = await rows(
-        `WITH r AS (
-           INSERT INTO reservations
-             (slot_id, date, party_size, name, email, phone, note, source)
-           SELECT id, $3::date, $4::int, $5::text, $6::text, $7::text,
-             $8::text, $9::text
-           FROM slots WHERE weekday = $1 AND time = $2::time
-           RETURNING *
-         )
-         ${SELECT} FROM r ${JOIN}`,
-        [
-          isoWeekday(input.date),
-          input.time,
-          input.date,
-          input.partySize,
-          input.name,
-          input.email,
-          input.phone,
-          input.note,
-          input.source,
-        ],
-      );
-      return row ?? null;
+      const client = await db.connect();
+      try {
+        await client.query("BEGIN");
+        // The lock lasts until COMMIT: a simultaneous request for this slot
+        // waits here, then counts the reservation inserted by this one.
+        const {
+          rows: [slot],
+        } = await client.query<{ id: number; capacity: number }>(
+          `SELECT id, capacity FROM slots
+           WHERE weekday = $1 AND time = $2::time
+           FOR UPDATE`,
+          [isoWeekday(input.date), input.time],
+        );
+        let result: Reservation | "full" | null = null;
+        if (slot) {
+          const { rows: booked } = await client.query<BookedParty>(
+            `SELECT party_size AS "partySize", status FROM reservations
+             WHERE date = $1 AND slot_id = $2`,
+            [input.date, slot.id],
+          );
+          if (!canBook(input.partySize, slot.capacity, booked)) {
+            result = "full";
+          } else {
+            const {
+              rows: [row],
+            } = await client.query<Reservation>(
+              `WITH r AS (
+                 INSERT INTO reservations
+                   (slot_id, date, party_size, name, email, phone, note, source)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 RETURNING *
+               )
+               ${SELECT} FROM r ${JOIN}`,
+              [
+                slot.id,
+                input.date,
+                input.partySize,
+                input.name,
+                input.email,
+                input.phone,
+                input.note,
+                input.source,
+              ],
+            );
+            result = row;
+          }
+        }
+        await client.query("COMMIT");
+        client.release();
+        return result;
+      } catch (error) {
+        // A connection that cannot roll back must not return to the pool.
+        const broken = await client.query("ROLLBACK").then(
+          () => false,
+          () => true,
+        );
+        client.release(broken);
+        throw error;
+      }
     },
 
     async updateStatus(id, from, to) {
