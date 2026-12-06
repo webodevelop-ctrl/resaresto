@@ -22,10 +22,13 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY package.json next.config.ts ./
-# For the migrations, run by a human: node scripts/migrate.ts
-COPY scripts/migrate.ts scripts/migrations.ts ./scripts/
+# For the migrations run by a human (node scripts/migrate.ts) and for the start
+# of the AWS service (node scripts/start.ts: migrations, then demo data if the
+# database is empty).
+COPY scripts/migrate.ts scripts/migrations.ts scripts/start.ts scripts/startup.ts scripts/demo-data.ts ./scripts/
 COPY migrations ./migrations
 COPY lib/db.ts ./lib/
+COPY lib/reservations/dates.ts ./lib/reservations/
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \

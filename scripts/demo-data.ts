@@ -113,6 +113,24 @@ export async function seedDemoData(
       "Le seed est réservé à une base locale (localhost dans DATABASE_URL).",
     );
   }
+  return resetDemoData(client, { today, hashPassword });
+}
+
+/**
+ * The reset itself, without the guards of `seedDemoData`: the caller has
+ * already made sure the database may be overwritten (`npm run seed` checks the
+ * environment, the service start checks that the database is empty).
+ */
+export async function resetDemoData(
+  client: Queryable,
+  {
+    today,
+    hashPassword,
+  }: {
+    today: string;
+    hashPassword: (password: string) => Promise<string>;
+  },
+): Promise<number> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const reservations = demoReservations(today);
 

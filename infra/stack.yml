@@ -1,0 +1,199 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: RésaResto - ECS Express Mode (Fargate + ALB HTTPS) et Aurora Serverless v2 PostgreSQL qui se met en pause.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  VpcCidr:
+    Type: String
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Sous-réseaux publics du VPC par défaut (au moins deux zones).
+  DeployService:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: "false au tout premier passage : le dépôt ECR doit recevoir l'image avant le service."
+  ImageTag:
+    Type: String
+    Default: latest
+  AppUrl:
+    Type: String
+    Default: https://example.invalid
+    Description: Adresse publique, pour le lien d'annulation des e-mails (connue après le premier déploiement).
+
+Conditions:
+  WithService: !Equals [!Ref DeployService, "true"]
+
+Resources:
+  Repository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: resaresto
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"Garder 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}'
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /resaresto/app
+      RetentionInDays: 14
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: resaresto
+
+  DatabasePassword:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: resaresto/database-password
+      Description: Mot de passe de la base (alphanumérique, il entre dans une URL).
+      GenerateSecretString:
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  SessionSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: resaresto/session-secret
+      Description: Signe le cookie de session.
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  # La base n'est pas publique ; le VPC par défaut ne contient que ce projet.
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PostgreSQL depuis le VPC
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: !Ref VpcCidr
+
+  DatabaseSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: RésaResto
+      SubnetIds: !Ref SubnetIds
+
+  Database:
+    Type: AWS::RDS::DBCluster
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: aurora-postgresql
+      EngineVersion: "16.15"
+      DatabaseName: resaresto
+      MasterUsername: resaresto
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DatabasePassword}:SecretString}}"
+      DBSubnetGroupName: !Ref DatabaseSubnets
+      VpcSecurityGroupIds: [!Ref DatabaseSecurityGroup]
+      StorageEncrypted: true
+      DeletionProtection: false
+      BackupRetentionPeriod: 1
+      ServerlessV2ScalingConfiguration:
+        MinCapacity: 0
+        MaxCapacity: 1
+        SecondsUntilAutoPause: 300
+
+  DatabaseInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBClusterIdentifier: !Ref Database
+      DBInstanceClass: db.serverless
+      Engine: aurora-postgresql
+      PubliclyAccessible: false
+
+  InfrastructureRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: resaresto-ecs-infrastructure
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
+
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: resaresto-ecs-execution
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: read-secrets
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: [!Ref DatabasePassword, !Ref SessionSecret]
+
+  Service:
+    Type: AWS::ECS::ExpressGatewayService
+    Condition: WithService
+    DependsOn: [DatabaseInstance, LogGroup]
+    Properties:
+      ServiceName: resaresto
+      Cluster: !Ref Cluster
+      InfrastructureRoleArn: !GetAtt InfrastructureRole.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      Cpu: "256"
+      Memory: "1024"
+      HealthCheckPath: /
+      # Une seule tâche : le limiteur par IP est en mémoire (SPEC §4).
+      ScalingTarget:
+        MinTaskCount: 1
+        MaxTaskCount: 1
+      NetworkConfiguration:
+        Subnets: !Ref SubnetIds
+      PrimaryContainer:
+        Image: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/resaresto:${ImageTag}"
+        ContainerPort: 3000
+        # DATABASE_URL est composée au démarrage pour que le mot de passe
+        # reste dans Secrets Manager. Pas de vérification du certificat RDS :
+        # la connexion est chiffrée, à l'intérieur du VPC.
+        Command:
+          - sh
+          - -c
+          - >-
+            export DATABASE_URL="postgresql://resaresto:${DB_PASSWORD}@${DB_HOST}:5432/resaresto?sslmode=no-verify";
+            node scripts/start.ts && exec node_modules/.bin/next start
+        Environment:
+          - { Name: TZ, Value: Europe/Paris }
+          - { Name: APP_URL, Value: !Ref AppUrl }
+          - { Name: DB_HOST, Value: !GetAtt Database.Endpoint.Address }
+          - { Name: SEED_DEMO_IF_EMPTY, Value: "true" }
+        Secrets:
+          - { Name: DB_PASSWORD, ValueFrom: !Ref DatabasePassword }
+          - { Name: SESSION_SECRET, ValueFrom: !Ref SessionSecret }
+        AwsLogsConfiguration:
+          LogGroup: !Ref LogGroup
+          LogStreamPrefix: app
+
+Outputs:
+  Endpoint:
+    Condition: WithService
+    Value: !GetAtt Service.Endpoint
+  Repository:
+    Value: !GetAtt Repository.RepositoryUri

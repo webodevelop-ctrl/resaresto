@@ -1,0 +1,87 @@
+name: Déployer
+
+# Lancé à la main. Une seule pile CloudFormation (infra/stack.yml) : dépôt ECR,
+# base Aurora, service ECS Express Mode. Le service applique les migrations et,
+# si la base est vide, ajoute les données de démo à chacun de ses démarrages.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-stack
+  cancel-in-progress: false
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_REGION: eu-north-1
+  AWS_DEFAULT_REGION: eu-north-1
+  STACK: resaresto
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Réseau par défaut
+        run: |
+          vpc=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
+          cidr=$(aws ec2 describe-vpcs --vpc-ids "$vpc" --query 'Vpcs[0].CidrBlock' --output text)
+          subnets=$(aws ec2 describe-subnets --filters Name=vpc-id,Values="$vpc" Name=default-for-az,Values=true --query 'Subnets[].SubnetId' --output text | tr '\t' ',')
+          echo "NETWORK=VpcId=$vpc VpcCidr=$cidr SubnetIds=$subnets" >> "$GITHUB_ENV"
+
+      - name: Pile, premier passage (sans service)
+        run: |
+          if ! aws cloudformation describe-stacks --stack-name "$STACK" >/dev/null 2>&1; then
+            aws cloudformation deploy --stack-name "$STACK" --template-file infra/stack.yml \
+              --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
+              --parameter-overrides $NETWORK DeployService=false
+          fi
+
+      - name: Construire et pousser l'image
+        run: |
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          docker build -t "$registry/resaresto:$GITHUB_SHA" .
+          docker push "$registry/resaresto:$GITHUB_SHA"
+
+      - name: Pile, avec le service
+        run: |
+          app_url=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Parameters[?ParameterKey=='AppUrl'].ParameterValue" --output text)
+          aws cloudformation deploy --stack-name "$STACK" --template-file infra/stack.yml \
+            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
+            --parameter-overrides $NETWORK DeployService=true ImageTag="$GITHUB_SHA" AppUrl="$app_url"
+
+      - name: Adresse publique
+        run: |
+          endpoint=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Outputs[?OutputKey=='Endpoint'].OutputValue" --output text)
+          url="https://${endpoint#https://}"
+          echo "SITE=$url" >> "$GITHUB_ENV"
+          current=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Parameters[?ParameterKey=='AppUrl'].ParameterValue" --output text)
+          # Au premier déploiement, l'adresse n'était pas encore connue.
+          if [ "$current" != "$url" ]; then
+            aws cloudformation deploy --stack-name "$STACK" --template-file infra/stack.yml \
+              --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
+              --parameter-overrides $NETWORK DeployService=true ImageTag="$GITHUB_SHA" AppUrl="$url"
+          fi
+
+      - name: Vérifier /api/health
+        run: |
+          # La base peut dormir : sa reprise prend de 15 à 30 secondes.
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 "$SITE/api/health"; then
+              echo; echo "Site en ligne : $SITE"
+              echo "Site en ligne : $SITE" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Pas de réponse saine sur $SITE/api/health" >&2
+          exit 1

@@ -14,6 +14,7 @@ Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un 
 - `npm run lint`, `npm run build`, `npm start`
 - `npm run migrate` : applique les migrations. Seul l'humain la lance.
 - `npm run seed` : remet les données de démo à neuf (compte de démo, créneaux, réservations de démo). Seul l'humain le lance.
+- En ligne (AWS), c'est le démarrage du service qui applique les migrations puis remplit une base vide (`scripts/start.ts`, SPEC §8). Déploiement : workflows « Déployer » et « Détruire », que l'humain lance.
 
 ## Conventions
 

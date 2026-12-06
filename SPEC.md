@@ -174,7 +174,7 @@ Les 40 créneaux (10 couverts chacun) sont créés par une migration **(défaut)
 - **efface toutes les réservations**, puis en crée dix sur les deux prochains jours d'ouverture, aujourd'hui compris ;
 - le premier jour : 6 couverts à 20h00 et un créneau complet (12h30) ; statuts variés, « arrivé » et « absent » seulement si ce jour est aujourd'hui **(défaut)**.
 
-La commande peut être relancée sans créer de doublons. Elle refuse de s'exécuter en production, et sur toute base dont `DATABASE_URL` ne désigne pas `localhost`, `127.0.0.1` ou `::1`, même sans `NODE_ENV` **(défaut)**.
+La commande peut être relancée sans créer de doublons. Elle refuse de s'exécuter en production, et sur toute base dont `DATABASE_URL` ne désigne pas `localhost`, `127.0.0.1` ou `::1`, même sans `NODE_ENV` **(défaut)**. Seule exception : le démarrage du service en ligne remplit une base **vide** (§8).
 
 ### API
 
@@ -220,9 +220,16 @@ Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas po
 ## 8. Environnements et livraison
 
 1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit).
-2. **Staging local** : image de production dans Docker, base séparée, Mailpit.
+2. **Staging local** : image de production dans Docker, base partagée avec le développement (choix voulu), Mailpit.
 3. **CI** : GitHub Actions installe depuis le lockfile puis exécute lint, tests unitaires (Vitest) et build, sans base de données. Les tests de bout en bout (Playwright) restent sur la machine de développement.
-4. **Production** : AWS, en fin de projet. Services, région, nom de domaine et fournisseur SMTP à choisir à ce moment-là.
+4. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :
+   - ECS Express Mode (Fargate, une seule tâche de 0,25 vCPU et 1 Go, car le compteur par IP est en mémoire) derrière un ALB en HTTPS, sur l'adresse `*.ecs.eu-north-1.on.aws` fournie par AWS ; l'ALB ajoute l'IP du client à `X-Forwarded-For` ;
+   - Aurora Serverless v2 PostgreSQL, 0 à 1 ACU, en pause après 5 minutes sans requête, non publique ; la reprise prend 15 à 30 secondes ;
+   - pas de SMTP : les e-mails vont dans CloudWatch Logs, avec le lien d'annulation ;
+   - mots de passe de la base et du cookie générés par la pile dans Secrets Manager ;
+   - le health check de l'ALB vise `/`, jamais `/api/health` : celui-ci interroge la base, qui ne se mettrait plus jamais en pause et ferait tuer la tâche pendant sa reprise ;
+   - GitHub Actions : « Déployer » et « Détruire », lancés à la main, avec la clé d'un utilisateur IAM aux droits limités (secrets `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`). « Détruire » supprime tout, base comprise, sans sauvegarde ;
+   - **à chaque démarrage du service** (`scripts/start.ts`) : les migrations, puis les données de démo si la base n'a ni compte ni réservation **(décidé, exception à `npm run seed`)**. Le compte de démo `demo@example.com` / `demo1234` existe donc sur le site en ligne.
 
 ## 9. Design
 
