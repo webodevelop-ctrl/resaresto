@@ -53,9 +53,7 @@ jobs:
         run: |
           app_url=$(aws cloudformation describe-stacks --stack-name "$STACK" \
             --query "Stacks[0].Parameters[?ParameterKey=='AppUrl'].ParameterValue" --output text)
-          aws cloudformation deploy --stack-name "$STACK" --template-file infra/stack.yml \
-            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
-            --parameter-overrides $NETWORK DeployService=true ImageTag="$GITHUB_SHA" AppUrl="$app_url"
+          infra/deploy-service.sh "$GITHUB_SHA" "$app_url"
 
       - name: Adresse publique
         run: |
@@ -67,9 +65,7 @@ jobs:
             --query "Stacks[0].Parameters[?ParameterKey=='AppUrl'].ParameterValue" --output text)
           # Au premier déploiement, l'adresse n'était pas encore connue.
           if [ "$current" != "$url" ]; then
-            aws cloudformation deploy --stack-name "$STACK" --template-file infra/stack.yml \
-              --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
-              --parameter-overrides $NETWORK DeployService=true ImageTag="$GITHUB_SHA" AppUrl="$url"
+            infra/deploy-service.sh "$GITHUB_SHA" "$url"
           fi
 
       - name: Vérifier /api/health
