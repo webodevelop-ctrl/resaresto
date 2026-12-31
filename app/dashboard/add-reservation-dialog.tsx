@@ -86,7 +86,7 @@ export function AddReservationDialog({
     };
   }, [date]);
 
-  /** The API does not check the capacity: this screen has to. */
+  /** Shows the latest seats before sending. The API has the final say. */
   async function checkSeats(): Promise<ApiFailure | null> {
     if (!date) return null; // The API asks for it.
     const latest = await loadAvailability(date);

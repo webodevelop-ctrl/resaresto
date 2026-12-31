@@ -20,7 +20,8 @@ export type FieldErrors = Partial<Record<keyof NewReservation, string>>;
 export type ValidationResult =
   { ok: true; data: NewReservation } | { ok: false; errors: FieldErrors };
 
-function getDateError(date: unknown): string | null {
+/** Returns null for a day that can be booked. */
+export function getDateError(date: unknown): string | null {
   if (!isDay(date)) return "Choisissez une date valide.";
   const firstDay = today();
   if (date < firstDay) return "Cette date est passée.";

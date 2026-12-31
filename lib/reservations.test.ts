@@ -6,7 +6,12 @@ import {
 } from "./reservations";
 
 const query = vi.hoisted(() => vi.fn());
-vi.mock("./db", () => ({ getPool: () => ({ query }) }));
+vi.mock("./db", () => ({
+  getPool: () => ({
+    query,
+    connect: async () => ({ query, release: () => {} }),
+  }),
+}));
 
 const input = {
   date: "2026-01-15",
@@ -24,10 +29,16 @@ beforeEach(() => {
 });
 
 it("inserts with values sent as parameters", async () => {
-  query.mockResolvedValue({ rows: [reservation] });
+  query.mockImplementation(async (sql: string) => {
+    if (sql.includes("FOR UPDATE")) return { rows: [{ id: 6, capacity: 10 }] };
+    return { rows: sql.includes("INSERT") ? [reservation] : [] };
+  });
 
   expect(await insertReservation(input)).toEqual(reservation);
-  expect(query).toHaveBeenCalledWith(expect.any(String), Object.values(input));
+  expect(query).toHaveBeenCalledWith(
+    expect.stringContaining("INSERT"),
+    Object.values({ ...input, time: 6 }),
+  );
 });
 
 it("returns null when the slot does not exist", async () => {

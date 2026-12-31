@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg";
+import { getSeatsLeft } from "./booking-rule";
 import { getPool } from "./db";
 
 export const RESERVATION_STATUSES = [
@@ -38,22 +40,66 @@ const ALLOWED_FROM: Record<ReservationStatus, ReservationStatus[]> = {
 const COLUMNS = `r.id, r.date, s.time, r.party_size AS "partySize", r.name,
   r.email, r.phone, r.note, r.status, r.created_at AS "createdAt"`;
 
-/** Returns null when no slot has this time. Does not check the capacity. */
+/** The slot cannot take the party: it has only this many seats left. */
+export type SlotFull = { seatsLeft: number };
+
+/** Returns null when no slot has this time. Never exceeds the capacity. */
 export async function insertReservation(
   input: NewReservation,
-): Promise<Reservation | null> {
-  const { rows } = await getPool().query<Reservation>(
+): Promise<Reservation | SlotFull | null> {
+  const client = await getPool().connect();
+  let failure: Error | undefined;
+  try {
+    await client.query("BEGIN");
+    const result = await insertIfSeatsLeft(client, input);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    // A connection that cannot roll back is dropped, not returned to the pool.
+    await client.query("ROLLBACK").catch((rollbackError: Error) => {
+      failure = rollbackError;
+    });
+    throw error;
+  } finally {
+    client.release(failure);
+  }
+}
+
+/** Runs inside a transaction, which holds the slot until it ends. */
+async function insertIfSeatsLeft(
+  client: PoolClient,
+  input: NewReservation,
+): Promise<Reservation | SlotFull | null> {
+  // The lock makes simultaneous requests for a slot wait for each other. The
+  // seats are read in a later statement, to see what the previous one saved.
+  const slots = await client.query<{ id: number; capacity: number }>(
+    "SELECT id, capacity FROM slots WHERE time = $1 FOR UPDATE",
+    [input.time],
+  );
+  const slot = slots.rows[0];
+  if (!slot) return null;
+
+  const existing = await client.query<
+    Pick<Reservation, "partySize" | "status">
+  >(
+    `SELECT party_size AS "partySize", status FROM reservations
+     WHERE date = $1 AND slot_id = $2`,
+    [input.date, slot.id],
+  );
+  const seatsLeft = getSeatsLeft(slot.capacity, existing.rows);
+  if (input.partySize > seatsLeft) return { seatsLeft };
+
+  const { rows } = await client.query<Reservation>(
     `WITH r AS (
        INSERT INTO reservations
          (date, slot_id, party_size, name, email, phone, note)
-       SELECT $1::date, id, $3::integer, $4::text, $5::text, $6::text, $7::text
-       FROM slots WHERE time = $2
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *
      )
      SELECT ${COLUMNS} FROM r JOIN slots s ON s.id = r.slot_id`,
     [
       input.date,
-      input.time,
+      slot.id,
       input.partySize,
       input.name,
       input.email,
@@ -61,7 +107,7 @@ export async function insertReservation(
       input.note,
     ],
   );
-  return rows[0] ?? null;
+  return rows[0];
 }
 
 export async function listReservations(date: string): Promise<Reservation[]> {

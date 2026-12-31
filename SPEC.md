@@ -107,7 +107,7 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 | `POST /api/users` | Équipe | Ajouter un collègue |
 | `GET /api/slots` | Équipe | Lire les créneaux et leur capacité |
 | `PATCH /api/slots/:id` | Équipe | Changer la capacité d'un créneau |
-| `GET /api/availability?date=` | Public | Places restantes par créneau |
+| `GET /api/availability?date=` | Public | Places restantes par créneau (`time`, `remaining`) ; `400` si le jour n'est pas réservable |
 | `POST /api/reservations` | Public / équipe | Réserver ; connecté, un membre peut dépasser 8 personnes et omettre l'e-mail |
 | `GET /api/reservations?date=` | Équipe | Réservations d'une date |
 | `PATCH /api/reservations/:id` | Équipe | Changer le statut ou annuler |

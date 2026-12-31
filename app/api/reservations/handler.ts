@@ -25,6 +25,14 @@ function invalid(fields: FieldErrors): Response {
   return Response.json({ error: "Saisie invalide.", fields }, { status: 400 });
 }
 
+function slotFull(seatsLeft: number): Response {
+  const error =
+    seatsLeft === 0
+      ? "Ce créneau est complet. Choisissez-en un autre."
+      : `Il ne reste que ${seatsLeft} ${seatsLeft === 1 ? "place" : "places"} sur ce créneau.`;
+  return Response.json({ error, fields: { time: error } }, { status: 409 });
+}
+
 /** Public. A valid session only widens what is accepted. */
 export function createPostHandler({ insertReservation }: PostDependencies) {
   return async function POST(request: NextRequest): Promise<Response> {
@@ -37,9 +45,9 @@ export function createPostHandler({ insertReservation }: PostDependencies) {
     if (!result.ok) return invalid(result.errors);
 
     const reservation = await insertReservation(result.data);
-    return reservation
-      ? Response.json(reservation, { status: 201 })
-      : invalid({ time: "Ce créneau n'existe pas." });
+    if (!reservation) return invalid({ time: "Ce créneau n'existe pas." });
+    if ("seatsLeft" in reservation) return slotFull(reservation.seatsLeft);
+    return Response.json(reservation, { status: 201 });
   };
 }
 
