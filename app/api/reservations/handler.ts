@@ -1,8 +1,10 @@
 import type { NextRequest } from "next/server";
 import { withSession } from "@/lib/auth";
 import { createCancelToken, hashCancelToken } from "@/lib/cancel-token";
+import { PUBLIC_UPCOMING_MAX, RESTAURANT_PHONE } from "@/lib/booking";
 import { isDay } from "@/lib/dates";
 import type { sendCancellation, sendConfirmation } from "@/lib/mailer";
+import { getClientIp, type RateLimiter } from "@/lib/rate-limit";
 import type {
   insertReservation,
   listReservations,
@@ -18,6 +20,8 @@ import {
 
 type PostDependencies = {
   insertReservation: typeof insertReservation;
+  /** The public reservations of each IP address. */
+  limiter: RateLimiter;
   /** Must not delay the answer, nor fail. */
   sendConfirmation: (...args: Parameters<typeof sendConfirmation>) => void;
 };
@@ -41,9 +45,15 @@ function slotFull(seatsLeft: number): Response {
   return Response.json({ error, fields: { time: error } }, { status: 409 });
 }
 
-/** Public. A valid session only widens what is accepted. */
+function tooManyUpcoming(): Response {
+  const error = `Cette adresse a déjà ${PUBLIC_UPCOMING_MAX} réservations à venir. Pour une autre table, appelez-nous au ${RESTAURANT_PHONE}.`;
+  return Response.json({ error, fields: { email: error } }, { status: 409 });
+}
+
+/** Public. A valid session only widens what is accepted, without limits. */
 export function createPostHandler({
   insertReservation,
+  limiter,
   sendConfirmation,
 }: PostDependencies) {
   return async function POST(request: NextRequest): Promise<Response> {
@@ -55,16 +65,36 @@ export function createPostHandler({
     const result = validateReservation(body, { isTeam: session !== null });
     if (!result.ok) return invalid(result.errors);
 
-    // The link only travels by email: the answer never carries the token.
-    const token = result.data.email ? createCancelToken() : null;
-    const reservation = await insertReservation(
-      result.data,
-      token && hashCancelToken(token),
-    );
-    if (!reservation) return invalid({ time: "Ce créneau n'existe pas." });
-    if ("seatsLeft" in reservation) return slotFull(reservation.seatsLeft);
-    if (token) sendConfirmation(reservation, token);
-    return Response.json(reservation, { status: 201 });
+    // Taken before booking, so that simultaneous requests cannot all pass, and
+    // given back when nothing is booked: a full slot costs the customer nothing.
+    const ip = session ? null : getClientIp(request);
+    if (ip && !limiter.take(ip)) {
+      return Response.json(
+        {
+          error: `Trop de réservations depuis votre connexion. Réessayez plus tard ou appelez-nous au ${RESTAURANT_PHONE}.`,
+        },
+        { status: 429 },
+      );
+    }
+
+    let isBooked = false;
+    try {
+      // The link only travels by email: the answer never carries the token.
+      const token = result.data.email ? createCancelToken() : null;
+      const reservation = await insertReservation(
+        result.data,
+        token && hashCancelToken(token),
+        session ? null : PUBLIC_UPCOMING_MAX,
+      );
+      if (!reservation) return invalid({ time: "Ce créneau n'existe pas." });
+      if ("seatsLeft" in reservation) return slotFull(reservation.seatsLeft);
+      if ("tooManyUpcoming" in reservation) return tooManyUpcoming();
+      isBooked = true;
+      if (token) sendConfirmation(reservation, token);
+      return Response.json(reservation, { status: 201 });
+    } finally {
+      if (ip && !isBooked) limiter.release(ip);
+    }
   };
 }
 

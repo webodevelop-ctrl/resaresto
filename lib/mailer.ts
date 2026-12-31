@@ -116,7 +116,8 @@ function describeTable({ date, time, partySize }: Booking): string {
 
 /**
  * The token goes in the link to see and cancel the reservation. The note is
- * left out: anyone can enter someone else's address.
+ * left out: anyone can enter someone else's address. The name is checked for
+ * that reason too, when booking.
  */
 export async function sendConfirmation(
   booking: Booking,

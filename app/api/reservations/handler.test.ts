@@ -7,6 +7,7 @@ import type {
   updateReservationStatus,
 } from "@/lib/reservations";
 import { hashCancelToken } from "@/lib/cancel-token";
+import { createRateLimiter } from "@/lib/rate-limit";
 import { createSessionToken, SESSION_COOKIE } from "@/lib/session";
 import {
   createGetHandler,
@@ -19,10 +20,7 @@ const listDouble = vi.fn<typeof listReservations>();
 const updateDouble = vi.fn<typeof updateReservationStatus>();
 const confirmDouble = vi.fn();
 const cancelDouble = vi.fn();
-const POST = createPostHandler({
-  insertReservation: insertDouble,
-  sendConfirmation: confirmDouble,
-});
+let POST: ReturnType<typeof createPostHandler>;
 const GET = createGetHandler({ listReservations: listDouble });
 const PATCH = createPatchHandler({
   updateReservationStatus: updateDouble,
@@ -48,6 +46,11 @@ const reservation: Reservation = {
 const reservationJson = JSON.parse(JSON.stringify(reservation));
 
 beforeEach(() => {
+  POST = createPostHandler({
+    insertReservation: insertDouble,
+    limiter: createRateLimiter({ max: 2, windowMs: 1000 }),
+    sendConfirmation: confirmDouble,
+  });
   insertDouble.mockReset();
   listDouble.mockReset();
   updateDouble.mockReset();
@@ -98,6 +101,7 @@ describe("POST", () => {
     expect(insertDouble).toHaveBeenCalledExactlyOnceWith(
       input,
       hashCancelToken(token),
+      3,
     );
   });
 
@@ -108,8 +112,41 @@ describe("POST", () => {
     expect((await post(byPhone)).status).toBe(400);
     expect(insertDouble).not.toHaveBeenCalled();
     expect((await post(byPhone, true)).status).toBe(201);
-    expect(insertDouble).toHaveBeenCalledExactlyOnceWith(byPhone, null);
+    expect(insertDouble).toHaveBeenCalledExactlyOnceWith(byPhone, null, null);
     expect(confirmDouble).not.toHaveBeenCalled();
+  });
+
+  it("answers 409 when the email has too many reservations", async () => {
+    insertDouble.mockResolvedValue({ tooManyUpcoming: true });
+
+    const response = await post(input);
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toHaveProperty("fields.email");
+    expect(confirmDouble).not.toHaveBeenCalled();
+  });
+
+  it("answers 429 past the limit of the address, but not to the team", async () => {
+    insertDouble.mockResolvedValue(reservation);
+    const answers = await Promise.all([post(input), post(input), post(input)]);
+
+    expect(answers.map(({ status }) => status)).toEqual([201, 201, 429]);
+    expect(insertDouble).toHaveBeenCalledTimes(2);
+    expect((await post(input, true)).status).toBe(201);
+  });
+
+  it("only counts what is booked", async () => {
+    insertDouble.mockResolvedValueOnce({ seatsLeft: 0 });
+    insertDouble.mockResolvedValueOnce(null);
+    insertDouble.mockRejectedValueOnce(new Error("no database"));
+    insertDouble.mockResolvedValue(reservation);
+
+    expect((await post(input)).status).toBe(409);
+    expect((await post(input)).status).toBe(400);
+    await expect(post(input)).rejects.toThrow("no database");
+    expect((await post(input)).status).toBe(201);
+    expect((await post(input)).status).toBe(201);
+    expect((await post(input)).status).toBe(429);
   });
 
   it.each(["{", "{}"])("answers 400 to the body %s", async (body) => {

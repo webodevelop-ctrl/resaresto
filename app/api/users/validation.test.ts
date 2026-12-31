@@ -1,14 +1,17 @@
 import { expect, it } from "vitest";
 import { validateCreateUser } from "./validation";
 
-const valid = { email: "lina@example.com", password: "demo1234" };
+const valid = { email: "lina@example.com", password: "demo12345678" };
 
 it("accepts a valid body and normalizes the email only", () => {
   expect(
-    validateCreateUser({ email: " Lina@Example.com ", password: " Demo1234 " }),
+    validateCreateUser({
+      email: " Lina@Example.com ",
+      password: " Demo123456 ",
+    }),
   ).toEqual({
     ok: true,
-    data: { email: "lina@example.com", password: " Demo1234 " },
+    data: { email: "lina@example.com", password: " Demo123456 " },
   });
 });
 
@@ -30,7 +33,8 @@ it.each([
   ["email", `${"a".repeat(250)}@example.com`],
   ["password", undefined],
   ["password", 12345678],
-  ["password", "1234567"],
+  ["password", "12345678"],
+  ["password", "a".repeat(11)],
   ["password", "a".repeat(129)],
 ])("rejects %s = %j", (field, value) => {
   expect(validateCreateUser({ ...valid, [field]: value })).toEqual({

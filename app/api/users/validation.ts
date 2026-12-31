@@ -1,6 +1,6 @@
 import { parseEmail, toFields } from "@/lib/validation";
 
-const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_LENGTH = 12;
 const PASSWORD_MAX_LENGTH = 128;
 
 export type CreateUserInput = { email: string; password: string };

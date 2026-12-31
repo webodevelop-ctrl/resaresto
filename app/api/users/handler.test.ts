@@ -7,7 +7,7 @@ import { createPostHandler } from "./handler";
 
 const insertDouble = vi.fn<typeof insertUser>();
 const POST = createPostHandler({ insertUser: insertDouble });
-const valid = { email: "lina@example.com", password: "demo1234" };
+const valid = { email: "lina@example.com", password: "demo12345678" };
 
 beforeEach(() => {
   insertDouble.mockReset();

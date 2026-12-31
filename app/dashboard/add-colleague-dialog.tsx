@@ -73,7 +73,7 @@ export function AddColleagueDialog({ onClose }: { onClose: () => void }) {
             <FormField
               name="password"
               label="Mot de passe initial"
-              hint="8 caractères au moins, à transmettre à votre collègue."
+              hint="12 caractères au moins, à transmettre à votre collègue."
               error={failure?.fields.password}
             >
               {(control) => (

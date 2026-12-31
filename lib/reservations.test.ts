@@ -46,6 +46,31 @@ it("inserts with values sent as parameters", async () => {
   ]);
 });
 
+it.each([
+  [2, reservation],
+  [3, { tooManyUpcoming: true }],
+])("with %d upcoming out of 3 for the email: %j", async (count, expected) => {
+  // Already the 16th in Paris.
+  vi.useFakeTimers({ now: new Date("2026-01-15T23:30:00Z") });
+  query.mockImplementation(async (sql: string) => {
+    if (sql.includes("count(*)")) return { rows: [{ count }] };
+    if (sql.includes("FOR UPDATE")) return { rows: [{ id: 6, capacity: 10 }] };
+    return { rows: sql.includes("INSERT") ? [reservation] : [] };
+  });
+  const email = "camille@example.com";
+
+  expect(await insertReservation({ ...input, email }, "hash", 3)).toEqual(
+    expected,
+  );
+  const calls = query.mock.calls.map(([sql]) => sql as string);
+  const lock = calls.findIndex((sql) => sql.includes("advisory_xact_lock"));
+  const read = calls.findIndex((sql) => sql.includes("count(*)"));
+  expect(lock).toBeGreaterThan(0);
+  expect(read).toBeGreaterThan(lock);
+  expect(query.mock.calls[read][1]).toEqual([email, "2026-01-16"]);
+  expect(calls.some((sql) => sql.includes("INSERT"))).toBe(count < 3);
+});
+
 it("returns null when the slot does not exist", async () => {
   query.mockResolvedValue({ rows: [] });
 
