@@ -1,6 +1,8 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+  cancelReservationByToken,
   insertReservation,
+  isCancellable,
   listReservations,
   updateReservationStatus,
 } from "./reservations";
@@ -27,6 +29,9 @@ const reservation = { ...input, id: 1, status: "booked" };
 beforeEach(() => {
   query.mockReset();
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 it("inserts with values sent as parameters", async () => {
   query.mockImplementation(async (sql: string) => {
@@ -34,11 +39,11 @@ it("inserts with values sent as parameters", async () => {
     return { rows: sql.includes("INSERT") ? [reservation] : [] };
   });
 
-  expect(await insertReservation(input)).toEqual(reservation);
-  expect(query).toHaveBeenCalledWith(
-    expect.stringContaining("INSERT"),
-    Object.values({ ...input, time: 6 }),
-  );
+  expect(await insertReservation(input, "hash")).toEqual(reservation);
+  expect(query).toHaveBeenCalledWith(expect.stringContaining("INSERT"), [
+    ...Object.values({ ...input, time: 6 }),
+    "hash",
+  ]);
 });
 
 it("returns null when the slot does not exist", async () => {
@@ -58,9 +63,14 @@ it.each([
   ["arrived", ["booked", "arrived", "no_show"]],
   ["cancelled", ["booked", "cancelled"]],
 ] as const)("moves to %s only from %j", async (status, from) => {
-  query.mockResolvedValue({ rows: [{ ...reservation, status }] });
+  query.mockResolvedValue({
+    rows: [{ ...reservation, status, changed: true }],
+  });
 
-  expect(await updateReservationStatus(1, status)).toMatchObject({ status });
+  expect(await updateReservationStatus(1, status)).toEqual({
+    reservation: { ...reservation, status },
+    changed: true,
+  });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
     1,
     status,
@@ -75,4 +85,42 @@ it("tells a forbidden change from an unknown reservation", async () => {
 
   query.mockResolvedValue({ rows: [] });
   expect(await updateReservationStatus(1, "booked")).toBe("not_found");
+});
+
+it("lets a customer cancel until the day itself, included", () => {
+  const booked = { status: "booked", date: "2026-01-15" } as const;
+  expect(isCancellable(booked, "2026-01-15")).toBe(true);
+  expect(isCancellable(booked, "2026-01-16")).toBe(false);
+  expect(isCancellable({ ...booked, status: "arrived" }, "2026-01-15")).toBe(
+    false,
+  );
+});
+
+it("cancels by link, with the current day as the limit", async () => {
+  // Already the 16th in Paris.
+  vi.useFakeTimers({ now: new Date("2026-01-15T23:30:00Z") });
+  query.mockResolvedValue({ rows: [reservation] });
+
+  expect(await cancelReservationByToken("hash")).toEqual({
+    reservation,
+    changed: true,
+  });
+  expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
+    "hash",
+    "2026-01-16",
+  ]);
+});
+
+it.each([
+  [[], "not_found"],
+  [[{ ...reservation, status: "arrived" }], "conflict"],
+  [
+    [{ ...reservation, status: "cancelled" }],
+    { reservation: { ...reservation, status: "cancelled" }, changed: false },
+  ],
+])("explains why a link cancels nothing: %j", async (found, expected) => {
+  query.mockResolvedValueOnce({ rows: [] });
+  query.mockResolvedValueOnce({ rows: found });
+
+  expect(await cancelReservationByToken("hash")).toEqual(expected);
 });

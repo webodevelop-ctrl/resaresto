@@ -15,8 +15,20 @@ const CTA_WHITE =
  * The header, and "Réserver une table" whenever no other booking action
  * ([data-booking]) is on screen: in the header, or at the bottom on a phone.
  * The phone button turns white over a blue area ([data-on-blue]).
+ *
+ * Away from the home page, `home` is its address: the links lead back to it.
+ * `solid` is for a page without an opening photo: white from the start.
+ * `bookingHref` is where "Réserver une table" leads.
  */
-export function SiteHeader() {
+export function SiteHeader({
+  home = "",
+  solid = false,
+  bookingHref = BOOKING_HREF,
+}: {
+  home?: string;
+  solid?: boolean;
+  bookingHref?: string;
+}) {
   const [atTop, setAtTop] = useState(true);
   const [showCta, setShowCta] = useState(false);
   const [onBlue, setOnBlue] = useState(false);
@@ -64,11 +76,11 @@ export function SiteHeader() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-20 flex h-18 items-center gap-5 px-4 transition-colors duration-300 md:gap-8 md:px-10",
-          atTop ? "text-white" : "bg-background text-foreground",
+          atTop && !solid ? "text-white" : "bg-background text-foreground",
         )}
       >
         <a
-          href="#top"
+          href={home || "#top"}
           className="mr-auto text-2xl font-extrabold tracking-tight [font-stretch:112%] focus-mark md:mr-4 md:text-3xl"
         >
           Chez Lina
@@ -78,20 +90,20 @@ export function SiteHeader() {
           className="flex gap-5 font-medium md:gap-8 md:text-lg"
         >
           <a
-            href="#carte"
+            href={`${home}#carte`}
             className="py-2 underline-offset-6 focus-mark hover:underline"
           >
             La carte
           </a>
           <a
-            href="#infos"
+            href={`${home}#infos`}
             className="py-2 underline-offset-6 focus-mark hover:underline"
           >
             Nous trouver
           </a>
         </nav>
         <a
-          href={BOOKING_HREF}
+          href={bookingHref}
           className={cn(
             CTA_CLASSES,
             CTA_BLUE,
@@ -103,7 +115,7 @@ export function SiteHeader() {
         </a>
       </header>
       <a
-        href={BOOKING_HREF}
+        href={bookingHref}
         className={cn(
           CTA_CLASSES,
           onBlue ? CTA_WHITE : CTA_BLUE,

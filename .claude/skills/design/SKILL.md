@@ -88,7 +88,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 - **Barre de réservation** (`BookingBar`) : un bloc blanc opaque sur la photo.
   - Dès 1024px : jour, personnes, heure et bouton sur une ligne de 88px.
   - En dessous : jour, puis personnes et heure, puis bouton en pleine largeur. Champs de 64px, bouton de 60px.
-- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques.
+- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`app/reserver/booking-form.tsx`).
 - **En-tête :** « Chez Lina » à gauche, puis « La carte » et « Nous trouver », visibles aussi sur téléphone, sans menu caché.
 - **Plats :** une liste sans carte ni filet. Nom et détail à gauche, prix à droite sur la ligne du nom, 24px entre les plats, 32px dès 768px.
 - **Espace équipe :** les composants de `components/ui/`, sans changer leurs formes. Boutons d'au moins 44px, champs de 48px. Action de la page : `PAGE_ACTION_CLASSES`, collée en bas du téléphone. Formulaires : `FormDialog`. Créneaux : lignes dépliables (`SlotCard`), sans carte. Heures et titres en `display`, les heures à 112 % de largeur sur téléphone aussi.
@@ -107,6 +107,9 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 - **En-tête :** transparent, texte blanc, en haut de la photo ; blanc opaque, texte encre, dès que la page défile, en 300ms. Sur une page sans photo d'ouverture, il est blanc dès le départ.
 - **Désactivé :** opacité 50 %, non cliquable. Un créneau complet reste affiché, désactivé.
 - **Erreur :** en rouge (`destructive`), avec un message en français qui dit quoi faire. La saisie est conservée.
+- **Heure de `/reserver` :** choisie, fond encre et texte blanc ; sans assez de places ou pendant le chargement, désactivée.
+- **Confirmation de `/reserver` :** photo d'ouverture en haut, détail sur fond blanc dessous. Pas d'action bleue, exception à « toujours à portée » : un lien « Réserver une autre table ».
+- **`/reservation/[token]` :** même composition (`BookingDetail`), même exception tant que la réservation tient. « Annuler ma réservation » : blanc à contour encre, puis « Oui, annuler » (fond encre) et « Non, garder ». Annulée : l'action bleue revient.
 - **Statut d'une réservation (espace équipe) :** bouton à contour ; enfoncé (`aria-pressed`), fond encre et texte blanc. Annulée : ligne en `text-muted-foreground`, « Annulée » à la place des boutons.
 - **Enregistrement :** boutons concernés désactivés. **Liste vide :** une phrase en `text-muted-foreground` (« Aucune réservation »).
 - **Mouvement :** discret, avec les classes existantes.

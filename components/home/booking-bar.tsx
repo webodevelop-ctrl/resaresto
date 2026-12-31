@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   DINNER_TIMES,
   formatDay,
+  formatPartySize,
   formatTime,
   LUNCH_TIMES,
   PUBLIC_PARTY_MAX,
@@ -79,7 +80,7 @@ export function BookingBar({
       <BookingField name="partySize" label="Personnes" defaultValue="2">
         {Array.from({ length: PUBLIC_PARTY_MAX }, (_, index) => (
           <option key={index} value={index + 1}>
-            {index === 0 ? "1 personne" : `${index + 1} personnes`}
+            {formatPartySize(index + 1)}
           </option>
         ))}
       </BookingField>

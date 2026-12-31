@@ -59,7 +59,9 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 1. Le client choisit la date et le nombre de personnes.
 2. Le site affiche les créneaux ; ceux qui n'ont pas assez de places sont désactivés.
 3. Il saisit son nom, son e-mail et son téléphone (obligatoires), et une note (facultative).
-4. La réservation est confirmée aussitôt, à l'écran et par e-mail.
+4. La réservation est confirmée aussitôt, à l'écran et par e-mail (« [Chez Lina] Votre table du <jour> à <heure> »).
+
+`/reserver` reprend le jour, les personnes et l'heure choisis sur l'accueil ; une valeur absente ou impossible est remplacée par le choix par défaut. Une fois la table réservée, la confirmation remplace le formulaire, à la même adresse : la photo d'ouverture de l'accueil en haut, le détail de la réservation sur fond blanc dessous.
 
 Si le créneau s'est rempli entre-temps, le client voit un message clair, conserve sa saisie et choisit un autre créneau. Si l'envoi de l'e-mail échoue, la réservation reste valable et l'erreur est journalisée.
 
@@ -67,7 +69,8 @@ Si le créneau s'est rempli entre-temps, le client voit un message clair, conser
 
 - L'e-mail récapitule la réservation et contient un lien d'annulation unique, impossible à deviner.
 - Le lien ouvre `/reservation/[token]`, qui affiche la réservation. Seul un clic sur le bouton annule, pour éviter une annulation par un antivirus de messagerie qui ouvre les liens.
-- L'annulation libère les places immédiatement.
+- L'annulation libère les places immédiatement. Un e-mail la confirme (« [Chez Lina] Votre réservation est annulée »), qu'elle vienne du client ou de l'équipe, si une adresse est connue.
+- Le lien est `APP_URL/reservation/<token>`. La page ne montre ni l'e-mail ni le téléphone. Seule l'empreinte du token est en base.
 - Elle est possible jusqu'au jour de la réservation inclus, tant que le client n'est pas marqué arrivé ou absent. **[H]**
 - Un lien déjà utilisé affiche que la réservation est annulée.
 
@@ -85,7 +88,7 @@ Si le créneau s'est rempli entre-temps, le client voit un message clair, conser
 
 - Next.js (App Router), TypeScript, Tailwind, shadcn/ui.
 - API REST ; PostgreSQL avec `pg` et des migrations SQL.
-- E-mails par SMTP avec nodemailer ; Mailpit en local.
+- E-mails par SMTP avec nodemailer (`lib/mailer.ts`, variables `SMTP_*`), envoyés après la réponse ; Mailpit en local. Sans `SMTP_HOST`, l'objet va dans le journal, avec le lien sauf en production ; jamais le nom ni l'adresse.
 - Tests : Vitest et Playwright. Intégration continue : GitHub Actions.
 - Code, API et base en anglais ; interface et e-mails en français.
 

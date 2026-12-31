@@ -167,7 +167,7 @@ La page va d'un bord à l'autre, sans conteneur centré. À partir de 768px, ell
 - **Seuils utilisés :** 768px pour la page, 1024px pour la barre sur une ligne et les informations en deux colonnes.
 
 ### Named Rules
-**The Always In Reach Rule.** Une action « Réserver une table » est toujours visible. Quand aucune action de la page (`data-booking`) n'est à l'écran, elle apparaît dans l'en-tête sur grand écran, ou collée en bas sur téléphone.
+**The Always In Reach Rule.** Une action « Réserver une table » est toujours visible. Quand aucune action de la page (`data-booking`) n'est à l'écran, elle apparaît dans l'en-tête sur grand écran, ou collée en bas sur téléphone. Seules exceptions : la confirmation de `/reserver`, et `/reservation/[token]` tant que la réservation tient.
 
 ## Elevation & Depth
 
@@ -206,6 +206,19 @@ Le composant signature : un bloc blanc opaque posé sur la photo.
 ### Navigation
 « Chez Lina » à gauche, puis « La carte » et « Nous trouver » en graisse 500, visibles aussi sur téléphone, sans menu caché. Texte blanc sur la photo, encre sur fond blanc. Survol : soulignement. Focus : trait de 3px de la couleur du texte (`focus-mark`).
 
+### Réserver (`/reserver`)
+En-tête blanc dès le départ. Dès 768px, le formulaire à gauche et une photo collée sous l'en-tête à droite ; sur téléphone, le formulaire seul.
+- **Champs :** la forme de la barre (libellé gris en haut, valeur en graisse 600), avec un contour encre de 1px, car ils sont posés sur du blanc. 64px de haut.
+- **Heures :** quatre blocs par service, l'heure et les places restantes. Choisie : fond encre, texte blanc. Sans assez de places : opacité 50 %, non cliquable. Pendant le chargement : de même, sans le nombre de places.
+- **Erreur :** contour et message rouges sous le champ, saisie conservée, focus sur le premier champ à corriger.
+- **Confirmation :** la photo d'ouverture et son voile en haut (55svh, 65svh dès 768px), « C'est réservé. » dessus ; le détail sur fond blanc dessous. L'action bleue n'y apparaît pas, pour ne pas laisser croire que la réservation reste à faire : un lien « Réserver une autre table » la remplace.
+
+### Voir et annuler (`/reservation/[token]`)
+La même composition que la confirmation (`BookingDetail`) : « Votre table. », puis « C'est annulé. » une fois annulée.
+- **Annuler :** bouton blanc à contour encre, 64px, puis confirmation sur place : « Oui, annuler » (fond encre) et « Non, garder ». Jamais bleu, jamais rouge.
+- **Annulée :** « Réserver une table » en bleu revient.
+- **Chargement, erreur :** en-tête blanc, une phrase en gris texte ; en cas d'erreur, un titre, la raison et « Réessayer » (fond encre).
+
 ### Page introuvable
 La photo d'ouverture et son voile, « Chez Lina » en haut, le titre et les actions en bas : « Réserver une table » en bleu, « Retour à l'accueil » souligné, le téléphone dans la phrase.
 
@@ -242,7 +255,7 @@ Un service à la fois : quatre lignes tiennent sur un écran de téléphone.
 - **Do** réserver le bleu franc (`--primary`) à l'action et aux grands aplats.
 - **Do** utiliser Mona Sans avec l'utilitaire `display` pour les titres.
 - **Do** laisser les photos aller jusqu'aux bords et se toucher.
-- **Do** garder les angles droits (0px) sur les pages publiques, y compris `/reserver` et `/reservation/[token]` quand elles seront construites.
+- **Do** garder les angles droits (0px) sur les pages publiques, y compris `/reserver` et `/reservation/[token]`.
 - **Do** garder les apparitions discrètes, et tout le contenu visible sans animation.
 
 ### Don't:

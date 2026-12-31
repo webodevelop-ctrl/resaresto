@@ -54,6 +54,31 @@ export function suggestBooking(
     : { date: days[1], time: SUGGESTED_TIME };
 }
 
+export type BookingChoice = { date: string; partySize: number; time: string };
+
+/**
+ * The choice carried by the URL of /reserver. A missing or invalid value falls
+ * back to the suggestion.
+ */
+export function parseBookingChoice(
+  params: Record<string, string | string[] | undefined>,
+  days = listBookableDays(),
+  suggestion = suggestBooking(days),
+): BookingChoice {
+  const { date, partySize, time } = params;
+  const size = Number(partySize);
+  return {
+    date: days.find((day) => day === date) ?? suggestion.date,
+    partySize:
+      Number.isInteger(size) && size >= 1 && size <= PUBLIC_PARTY_MAX
+        ? size
+        : 2,
+    time:
+      [...LUNCH_TIMES, ...DINNER_TIMES].find((known) => known === time) ??
+      suggestion.time,
+  };
+}
+
 // A day is a calendar date: UTC keeps it from shifting.
 const dayLabel = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "UTC",
@@ -65,6 +90,23 @@ const dayLabel = new Intl.DateTimeFormat("fr-FR", {
 /** "2026-01-15" becomes "jeu. 15 janvier". */
 export function formatDay(day: string): string {
   return dayLabel.format(new Date(`${day}T00:00:00Z`));
+}
+
+const longDayLabel = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+/** "2026-01-15" becomes "jeudi 15 janvier". */
+export function formatLongDay(day: string): string {
+  return longDayLabel.format(new Date(`${day}T00:00:00Z`));
+}
+
+/** 1 becomes "1 personne", 2 becomes "2 personnes". */
+export function formatPartySize(partySize: number): string {
+  return partySize === 1 ? "1 personne" : `${partySize} personnes`;
 }
 
 /** "20:00" becomes "20h00". */

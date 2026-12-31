@@ -10,7 +10,7 @@ related_targets: []
 Scope: la page `/`. Mode: persuade. Audience: l'habitué pressé et celui qui découvre, à égalité.
 Job: réserver une table, ou avoir envie de le faire. Proof: la salle, les plats, la carte, les horaires. Aucun avis, note ou presse.
 Constraints: photos de `public/photos/`; un seul accent bleu; ni rétro, ni cadres, ni dégradés, ni verre; français; carte et prix fictifs.
-Open decisions: `/reserver` n'existe pas encore; la barre y envoie `date`, `time`, `partySize`.
+La barre envoie `date`, `time`, `partySize` à `/reserver`.
 
 ## Direction contract
 

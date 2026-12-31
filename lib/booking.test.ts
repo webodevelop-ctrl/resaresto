@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatDay,
   formatTime,
+  formatLongDay,
+  formatPartySize,
   listBookableDays,
+  parseBookingChoice,
   suggestBooking,
   suggestBookingDay,
 } from "./booking";
@@ -30,7 +33,38 @@ describe("listBookableDays", () => {
 describe("labels", () => {
   it("writes days and times in French", () => {
     expect(formatDay("2026-01-15")).toBe("jeu. 15 janvier");
+    expect(formatLongDay("2026-01-15")).toBe("jeudi 15 janvier");
     expect(formatTime("20:00")).toBe("20h00");
+    expect(formatPartySize(1)).toBe("1 personne");
+    expect(formatPartySize(4)).toBe("4 personnes");
+  });
+});
+
+describe("parseBookingChoice", () => {
+  const days = listBookableDays("2026-01-15");
+  const suggestion = { date: "2026-01-15", time: "20:00" };
+
+  it("keeps a valid choice", () => {
+    expect(
+      parseBookingChoice(
+        { date: "2026-01-20", partySize: "4", time: "12:30" },
+        days,
+        suggestion,
+      ),
+    ).toEqual({ date: "2026-01-20", partySize: 4, time: "12:30" });
+  });
+
+  it.each([
+    {},
+    // A Sunday, too many people, no such time.
+    { date: "2026-01-18", partySize: "9", time: "15:00" },
+    { date: ["2026-01-20", "2026-01-21"], partySize: "0", time: "" },
+    { date: "2025-01-15", partySize: "2.5", time: "20h00" },
+  ])("replaces what cannot be booked: %o", (params) => {
+    expect(parseBookingChoice(params, days, suggestion)).toEqual({
+      ...suggestion,
+      partySize: 2,
+    });
   });
 });
 

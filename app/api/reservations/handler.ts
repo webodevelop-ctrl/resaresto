@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { withSession } from "@/lib/auth";
+import { createCancelToken, hashCancelToken } from "@/lib/cancel-token";
 import { isDay } from "@/lib/dates";
+import type { sendCancellation, sendConfirmation } from "@/lib/mailer";
 import type {
   insertReservation,
   listReservations,
@@ -14,10 +16,16 @@ import {
   type FieldErrors,
 } from "./validation";
 
-type PostDependencies = { insertReservation: typeof insertReservation };
+type PostDependencies = {
+  insertReservation: typeof insertReservation;
+  /** Must not delay the answer, nor fail. */
+  sendConfirmation: (...args: Parameters<typeof sendConfirmation>) => void;
+};
 type GetDependencies = { listReservations: typeof listReservations };
 type PatchDependencies = {
   updateReservationStatus: typeof updateReservationStatus;
+  /** Must not delay the answer, nor fail. */
+  sendCancellation: (...args: Parameters<typeof sendCancellation>) => void;
 };
 type ReservationContext = { params: Promise<{ id: string }> };
 
@@ -34,7 +42,10 @@ function slotFull(seatsLeft: number): Response {
 }
 
 /** Public. A valid session only widens what is accepted. */
-export function createPostHandler({ insertReservation }: PostDependencies) {
+export function createPostHandler({
+  insertReservation,
+  sendConfirmation,
+}: PostDependencies) {
   return async function POST(request: NextRequest): Promise<Response> {
     const session = readSessionToken(
       request.cookies.get(SESSION_COOKIE)?.value,
@@ -44,9 +55,15 @@ export function createPostHandler({ insertReservation }: PostDependencies) {
     const result = validateReservation(body, { isTeam: session !== null });
     if (!result.ok) return invalid(result.errors);
 
-    const reservation = await insertReservation(result.data);
+    // The link only travels by email: the answer never carries the token.
+    const token = result.data.email ? createCancelToken() : null;
+    const reservation = await insertReservation(
+      result.data,
+      token && hashCancelToken(token),
+    );
     if (!reservation) return invalid({ time: "Ce créneau n'existe pas." });
     if ("seatsLeft" in reservation) return slotFull(reservation.seatsLeft);
+    if (token) sendConfirmation(reservation, token);
     return Response.json(reservation, { status: 201 });
   };
 }
@@ -66,6 +83,7 @@ export function createGetHandler({ listReservations }: GetDependencies) {
 
 export function createPatchHandler({
   updateReservationStatus,
+  sendCancellation,
 }: PatchDependencies) {
   return withSession(
     async (request, _session, { params }: ReservationContext) => {
@@ -99,7 +117,10 @@ export function createPatchHandler({
           { status: 409 },
         );
       }
-      return Response.json(result);
+      if (status === "cancelled" && result.changed) {
+        sendCancellation(result.reservation);
+      }
+      return Response.json(result.reservation);
     },
   );
 }

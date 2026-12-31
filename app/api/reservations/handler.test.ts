@@ -6,6 +6,7 @@ import type {
   Reservation,
   updateReservationStatus,
 } from "@/lib/reservations";
+import { hashCancelToken } from "@/lib/cancel-token";
 import { createSessionToken, SESSION_COOKIE } from "@/lib/session";
 import {
   createGetHandler,
@@ -16,9 +17,17 @@ import {
 const insertDouble = vi.fn<typeof insertReservation>();
 const listDouble = vi.fn<typeof listReservations>();
 const updateDouble = vi.fn<typeof updateReservationStatus>();
-const POST = createPostHandler({ insertReservation: insertDouble });
+const confirmDouble = vi.fn();
+const cancelDouble = vi.fn();
+const POST = createPostHandler({
+  insertReservation: insertDouble,
+  sendConfirmation: confirmDouble,
+});
 const GET = createGetHandler({ listReservations: listDouble });
-const PATCH = createPatchHandler({ updateReservationStatus: updateDouble });
+const PATCH = createPatchHandler({
+  updateReservationStatus: updateDouble,
+  sendCancellation: cancelDouble,
+});
 
 const url = "http://localhost:3000/api/reservations";
 const input = {
@@ -42,6 +51,8 @@ beforeEach(() => {
   insertDouble.mockReset();
   listDouble.mockReset();
   updateDouble.mockReset();
+  confirmDouble.mockReset();
+  cancelDouble.mockReset();
   vi.stubEnv("SESSION_SECRET", "a".repeat(32));
   vi.useFakeTimers({ now: new Date("2026-01-14T10:00:00Z") });
 });
@@ -81,7 +92,13 @@ describe("POST", () => {
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(reservationJson);
-    expect(insertDouble).toHaveBeenCalledExactlyOnceWith(input);
+    // The token is emailed; the database only gets its hash.
+    const [emailed, token] = confirmDouble.mock.calls[0];
+    expect(emailed).toEqual(reservation);
+    expect(insertDouble).toHaveBeenCalledExactlyOnceWith(
+      input,
+      hashCancelToken(token),
+    );
   });
 
   it("widens the rules for the team only", async () => {
@@ -91,6 +108,8 @@ describe("POST", () => {
     expect((await post(byPhone)).status).toBe(400);
     expect(insertDouble).not.toHaveBeenCalled();
     expect((await post(byPhone, true)).status).toBe(201);
+    expect(insertDouble).toHaveBeenCalledExactlyOnceWith(byPhone, null);
+    expect(confirmDouble).not.toHaveBeenCalled();
   });
 
   it.each(["{", "{}"])("answers 400 to the body %s", async (body) => {
@@ -107,6 +126,7 @@ describe("POST", () => {
     const response = await post({ ...input, time: "15:00" });
 
     expect(response.status).toBe(400);
+    expect(confirmDouble).not.toHaveBeenCalled();
     expect(await response.json()).toHaveProperty("fields.time");
   });
 });
@@ -147,13 +167,34 @@ describe("PATCH", () => {
   }
 
   it("changes the status", async () => {
-    updateDouble.mockResolvedValue({ ...reservation, status: "arrived" });
+    updateDouble.mockResolvedValue({
+      reservation: { ...reservation, status: "arrived" },
+      changed: true,
+    });
 
     const response = await patch("1", '{"status":"arrived"}');
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ id: 1, status: "arrived" });
     expect(updateDouble).toHaveBeenCalledExactlyOnceWith(1, "arrived");
+    expect(cancelDouble).not.toHaveBeenCalled();
+  });
+
+  it("emails a cancellation once", async () => {
+    const cancelled: Reservation = { ...reservation, status: "cancelled" };
+    updateDouble.mockResolvedValueOnce({
+      reservation: cancelled,
+      changed: true,
+    });
+    updateDouble.mockResolvedValueOnce({
+      reservation: cancelled,
+      changed: false,
+    });
+
+    await patch("1", '{"status":"cancelled"}');
+    await patch("1", '{"status":"cancelled"}');
+
+    expect(cancelDouble).toHaveBeenCalledExactlyOnceWith(cancelled);
   });
 
   it.each([

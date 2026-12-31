@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { getSeatsLeft } from "./booking-rule";
+import { today } from "./dates";
 import { getPool } from "./db";
 
 export const RESERVATION_STATUSES = [
@@ -46,12 +47,13 @@ export type SlotFull = { seatsLeft: number };
 /** Returns null when no slot has this time. Never exceeds the capacity. */
 export async function insertReservation(
   input: NewReservation,
+  cancelTokenHash: string | null = null,
 ): Promise<Reservation | SlotFull | null> {
   const client = await getPool().connect();
   let failure: Error | undefined;
   try {
     await client.query("BEGIN");
-    const result = await insertIfSeatsLeft(client, input);
+    const result = await insertIfSeatsLeft(client, input, cancelTokenHash);
     await client.query("COMMIT");
     return result;
   } catch (error) {
@@ -69,6 +71,7 @@ export async function insertReservation(
 async function insertIfSeatsLeft(
   client: PoolClient,
   input: NewReservation,
+  cancelTokenHash: string | null,
 ): Promise<Reservation | SlotFull | null> {
   // The lock makes simultaneous requests for a slot wait for each other. The
   // seats are read in a later statement, to see what the previous one saved.
@@ -92,8 +95,9 @@ async function insertIfSeatsLeft(
   const { rows } = await client.query<Reservation>(
     `WITH r AS (
        INSERT INTO reservations
-         (date, slot_id, party_size, name, email, phone, note)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         (date, slot_id, party_size, name, email, phone, note,
+          cancel_token_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *
      )
      SELECT ${COLUMNS} FROM r JOIN slots s ON s.id = r.slot_id`,
@@ -105,6 +109,7 @@ async function insertIfSeatsLeft(
       input.email,
       input.phone,
       input.note,
+      cancelTokenHash,
     ],
   );
   return rows[0];
@@ -121,23 +126,75 @@ export async function listReservations(date: string): Promise<Reservation[]> {
   return rows;
 }
 
+/** `changed` is false when the reservation already had this status. */
+export type StatusUpdate = { reservation: Reservation; changed: boolean };
+
 export async function updateReservationStatus(
   id: number,
   status: ReservationStatus,
-): Promise<Reservation | "not_found" | "conflict"> {
+): Promise<StatusUpdate | "not_found" | "conflict"> {
   // One statement checks and writes, so concurrent changes cannot interleave.
-  const { rows } = await getPool().query<Reservation>(
-    `UPDATE reservations r SET status = $2
-     FROM slots s
-     WHERE r.id = $1 AND s.id = r.slot_id AND r.status = ANY ($3::text[])
-     RETURNING ${COLUMNS}`,
+  const { rows } = await getPool().query<Reservation & { changed: boolean }>(
+    `WITH previous AS (
+       SELECT id, status FROM reservations WHERE id = $1 FOR UPDATE
+     )
+     UPDATE reservations r SET status = $2
+     FROM slots s, previous p
+     WHERE r.id = p.id AND s.id = r.slot_id AND p.status = ANY ($3::text[])
+     RETURNING ${COLUMNS}, p.status <> $2 AS changed`,
     [id, status, ALLOWED_FROM[status]],
   );
-  if (rows[0]) return rows[0];
+  if (rows[0]) {
+    const { changed, ...reservation } = rows[0];
+    return { reservation, changed };
+  }
 
   const existing = await getPool().query(
     "SELECT 1 FROM reservations WHERE id = $1",
     [id],
   );
   return existing.rows.length > 0 ? "conflict" : "not_found";
+}
+
+/** Finds the reservation of a cancellation link. */
+export async function findReservationByToken(
+  tokenHash: string,
+): Promise<Reservation | null> {
+  const { rows } = await getPool().query<Reservation>(
+    `SELECT ${COLUMNS}
+     FROM reservations r JOIN slots s ON s.id = r.slot_id
+     WHERE r.cancel_token_hash = $1`,
+    [tokenHash],
+  );
+  return rows[0] ?? null;
+}
+
+/** By its link, a customer can cancel until the day itself, included. */
+export function isCancellable(
+  { status, date }: Pick<Reservation, "status" | "date">,
+  day = today(),
+): boolean {
+  return status === "booked" && date >= day;
+}
+
+/** Cancelling twice is not a conflict: the second time changes nothing. */
+export async function cancelReservationByToken(
+  tokenHash: string,
+): Promise<StatusUpdate | "not_found" | "conflict"> {
+  // The same rule as isCancellable, checked and written in one statement.
+  const { rows } = await getPool().query<Reservation>(
+    `UPDATE reservations r SET status = 'cancelled'
+     FROM slots s
+     WHERE r.cancel_token_hash = $1 AND s.id = r.slot_id
+       AND r.status = 'booked' AND r.date >= $2
+     RETURNING ${COLUMNS}`,
+    [tokenHash, today()],
+  );
+  if (rows[0]) return { reservation: rows[0], changed: true };
+
+  const reservation = await findReservationByToken(tokenHash);
+  if (!reservation) return "not_found";
+  return reservation.status === "cancelled"
+    ? { reservation, changed: false }
+    : "conflict";
 }
