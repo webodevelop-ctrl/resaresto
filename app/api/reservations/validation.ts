@@ -12,7 +12,7 @@ import {
 import { parseEmail, parseText, toFields } from "@/lib/validation";
 
 const TEAM_PARTY_MAX = 999;
-const NAME_MAX_LENGTH = 100;
+const NAME_MAX_LENGTH = 60;
 const NOTE_MAX_LENGTH = 500;
 
 export type FieldErrors = Partial<Record<keyof NewReservation, string>>;
@@ -59,6 +59,22 @@ function parsePhone(value: unknown): string | null {
   return digits >= 8 && digits <= 15 ? phone : null;
 }
 
+// The name is quoted in an email that anyone can send to anyone: it must not
+// carry a message. Mail clients also turn a bare "example.com" into a link.
+const LINE_BREAK_OR_CONTROL = /[\p{Cc}\u2028\u2029]/u;
+const WEB_ADDRESS =
+  /:\/\/|[\p{L}\p{N}-]{2,}\.\p{L}{2,}|[\p{L}\p{N}]\.\p{L}{2,}\//u;
+
+function getNameError(name: string | null): string | null {
+  if (!name) {
+    return `Saisissez un nom de ${NAME_MAX_LENGTH} caractères au plus.`;
+  }
+  if (LINE_BREAK_OR_CONTROL.test(name) || WEB_ADDRESS.test(name)) {
+    return "Saisissez un nom sur une ligne, sans adresse web.";
+  }
+  return null;
+}
+
 function isBlank(value: unknown): boolean {
   return (
     value === undefined ||
@@ -86,9 +102,8 @@ export function validateReservation(
   if (partySizeError) errors.partySize = partySizeError;
 
   const name = parseText(fields.name, NAME_MAX_LENGTH);
-  if (!name) {
-    errors.name = `Saisissez un nom de ${NAME_MAX_LENGTH} caractères au plus.`;
-  }
+  const nameError = getNameError(name);
+  if (nameError) errors.name = nameError;
 
   const email = parseEmail(fields.email);
   if (!email && !(isTeam && isBlank(fields.email))) {

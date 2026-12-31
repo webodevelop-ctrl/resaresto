@@ -3,14 +3,13 @@ import { today } from "../lib/dates.ts";
 import { getPool } from "../lib/db.ts";
 import { buildDemoReservations } from "../lib/demo-data.ts";
 import { hashPassword } from "../lib/password.ts";
+import { assertCanSeed } from "../lib/seed-guard.ts";
 
 const DEMO_EMAIL = "demo@example.com";
 const DEMO_PASSWORD = "demo1234";
 const DEFAULT_CAPACITY = 10;
 
-if (process.env.NODE_ENV === "production") {
-  throw new Error("Le seed ne s'exécute pas en production.");
-}
+assertCanSeed();
 
 const passwordHash = await hashPassword(DEMO_PASSWORD);
 const reservations = buildDemoReservations(today());

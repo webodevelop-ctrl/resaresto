@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { withSession } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { getClientIp, type RateLimiter } from "@/lib/rate-limit";
 import {
   createSessionToken,
   SESSION_COOKIE,
@@ -10,7 +11,12 @@ import {
 import type { findCredentials } from "@/lib/users";
 import { parseLogin } from "./validation";
 
-type Dependencies = { findCredentials: typeof findCredentials };
+type Dependencies = {
+  findCredentials: typeof findCredentials;
+  /** The failed logins from each IP address, then for each email. */
+  ipLimiter: RateLimiter;
+  emailLimiter: RateLimiter;
+};
 
 let decoyHash: Promise<string> | undefined;
 
@@ -32,13 +38,27 @@ function cookieOptions(request: NextRequest) {
   } as const;
 }
 
-export function createPostHandler({ findCredentials }: Dependencies) {
+export function createPostHandler({
+  findCredentials,
+  ipLimiter,
+  emailLimiter,
+}: Dependencies) {
   return async function POST(request: NextRequest): Promise<Response> {
     const input = parseLogin(await request.json().catch(() => null));
     if (!input) {
       return Response.json(
         { error: "Saisissez votre e-mail et votre mot de passe." },
         { status: 400 },
+      );
+    }
+
+    // Counted before the costly check, so that simultaneous attempts cannot all
+    // pass. Unknown emails count too: the answer must not reveal them.
+    const ip = getClientIp(request);
+    if (!ipLimiter.take(ip) || !emailLimiter.take(input.email)) {
+      return Response.json(
+        { error: "Trop d'essais. Réessayez dans 15 minutes." },
+        { status: 429 },
       );
     }
 
@@ -54,6 +74,9 @@ export function createPostHandler({ findCredentials }: Dependencies) {
       );
     }
 
+    // Only the failures count.
+    ipLimiter.release(ip);
+    emailLimiter.release(input.email);
     const response = new NextResponse(null, { status: 204 });
     response.cookies.set(SESSION_COOKIE, createSessionToken(user.id), {
       ...cookieOptions(request),

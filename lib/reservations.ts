@@ -47,16 +47,29 @@ const COLUMNS = `r.id, r.date, s.time, r.party_size AS "partySize", r.name,
 /** The slot cannot take the party: it has only this many seats left. */
 export type SlotFull = { seatsLeft: number };
 
-/** Returns null when no slot has this time. Never exceeds the capacity. */
+/** This email already has as many upcoming reservations as allowed. */
+export type TooManyUpcoming = { tooManyUpcoming: true };
+
+/**
+ * Returns null when no slot has this time. Never exceeds the capacity, nor
+ * `maxUpcoming` reservations to come for the email, when it is given.
+ */
 export async function insertReservation(
   input: NewReservation,
   cancelTokenHash: string | null = null,
-): Promise<Reservation | SlotFull | null> {
+  maxUpcoming: number | null = null,
+): Promise<Reservation | SlotFull | TooManyUpcoming | null> {
   const client = await getPool().connect();
   let failure: Error | undefined;
   try {
     await client.query("BEGIN");
-    const result = await insertIfSeatsLeft(client, input, cancelTokenHash);
+    const isRefused =
+      input.email !== null &&
+      maxUpcoming !== null &&
+      (await countUpcoming(client, input.email)) >= maxUpcoming;
+    const result = isRefused
+      ? ({ tooManyUpcoming: true } as const)
+      : await insertIfSeatsLeft(client, input, cancelTokenHash);
     await client.query("COMMIT");
     return result;
   } catch (error) {
@@ -68,6 +81,25 @@ export async function insertReservation(
   } finally {
     client.release(failure);
   }
+}
+
+/** Runs inside a transaction, which holds the email until it ends. */
+async function countUpcoming(
+  client: PoolClient,
+  email: string,
+): Promise<number> {
+  // Simultaneous requests for an email wait for each other, on any slot. Always
+  // locked before the slot: the same order everywhere, so no deadlock.
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtext('resaresto:email'), hashtext($1))",
+    [email],
+  );
+  const { rows } = await client.query<{ count: number }>(
+    `SELECT count(*)::integer AS count FROM reservations
+     WHERE email = $1 AND status = 'booked' AND date >= $2`,
+    [email, today()],
+  );
+  return rows[0].count;
 }
 
 /** Runs inside a transaction, which holds the slot until it ends. */

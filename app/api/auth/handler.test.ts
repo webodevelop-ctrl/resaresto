@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { hashPassword } from "@/lib/password";
+import { createRateLimiter } from "@/lib/rate-limit";
 import {
   createSessionToken,
   readSessionToken,
@@ -11,7 +12,7 @@ import type { findCredentials } from "@/lib/users";
 import { createPostHandler, deleteHandler } from "./handler";
 
 const findDouble = vi.fn<typeof findCredentials>();
-const POST = createPostHandler({ findCredentials: findDouble });
+let POST: ReturnType<typeof createPostHandler>;
 const url = "http://localhost:3000/api/auth";
 const valid = { email: "lina@example.com", password: "demo1234" };
 let passwordHash: string;
@@ -20,6 +21,11 @@ beforeAll(async () => {
   passwordHash = await hashPassword(valid.password);
 });
 beforeEach(() => {
+  POST = createPostHandler({
+    findCredentials: findDouble,
+    ipLimiter: createRateLimiter({ max: 2, windowMs: 60_000 }),
+    emailLimiter: createRateLimiter({ max: 3, windowMs: 60_000 }),
+  });
   findDouble.mockReset();
   findDouble.mockResolvedValue({ id: 7, passwordHash });
   vi.stubEnv("SESSION_SECRET", "a".repeat(32));
@@ -75,6 +81,40 @@ it("answers the same way to a wrong password and an unknown email", async () => 
   expect(await wrong.json()).toEqual(await unknown.json());
   expect(setCookie(wrong)).toBeNull();
   expect(setCookie(unknown)).toBeNull();
+});
+
+const wrong = JSON.stringify({ ...valid, password: "other" });
+const from = (ip: string) => ({ "x-forwarded-for": ip });
+
+it("answers 429 to an address after too many failures", async () => {
+  const failures = await Promise.all([1, 2, 3].map(() => login(wrong)));
+  expect(failures.map(({ status }) => status)).toEqual([401, 401, 429]);
+
+  // Even with the right password, and without looking for the account.
+  findDouble.mockClear();
+  expect((await login(JSON.stringify(valid))).status).toBe(429);
+  expect(findDouble).not.toHaveBeenCalled();
+  expect((await login(JSON.stringify(valid), from("1.1.1.1"))).status).toBe(
+    204,
+  );
+});
+
+it.each([true, false])(
+  "answers 429 for an email attacked from several addresses, known: %j",
+  async (isKnown) => {
+    if (!isKnown) findDouble.mockResolvedValue(null);
+    for (const ip of ["1.1.1.1", "2.2.2.2", "3.3.3.3"]) {
+      expect((await login(wrong, from(ip))).status).toBe(401);
+    }
+
+    expect((await login(wrong, from("4.4.4.4"))).status).toBe(429);
+  },
+);
+
+it("does not count the successful logins", async () => {
+  for (let index = 0; index < 4; index += 1) {
+    expect((await login(JSON.stringify(valid))).status).toBe(204);
+  }
 });
 
 it.each(["{", "{}"])("answers 400 to the body %s", async (body) => {

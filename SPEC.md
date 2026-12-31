@@ -100,7 +100,7 @@ Trois tables :
 - `slots` : `id`, `time` (unique), `capacity` (10 par défaut).
 - `reservations` : `id`, `date`, `slot_id`, `party_size`, `name`, `email`, `phone`, `note`, `status`, `cancel_token_hash`, `created_at`.
 
-Les migrations créent les tables et les 8 horaires. `npm run seed` remet les données de démo à neuf : il crée le compte d'équipe de démo s'il manque, remet les créneaux à 10 couverts, efface **toutes** les réservations et en recrée dix, fictives, sur les deux prochains jours d'ouverture, aujourd'hui compris, dont 6 couverts à 20h00 le premier. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production.
+Les migrations créent les tables et les 8 horaires. `npm run seed` remet les données de démo à neuf : il crée le compte d'équipe de démo s'il manque, remet les créneaux à 10 couverts, efface **toutes** les réservations et en recrée dix, fictives, sur les deux prochains jours d'ouverture, aujourd'hui compris, dont 6 couverts à 20h00 le premier. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production, ou sur une base qui n'est pas locale, sauf si `ALLOW_SEED_HOST` porte le nom exact de son hôte.
 
 ### API
 
@@ -117,13 +117,17 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 | `GET /api/reservations/token/:token` | Public, par lien | Lire sa réservation |
 | `DELETE /api/reservations/token/:token` | Public, par lien | Annuler (statut `cancelled`, la ligne est conservée) |
 
-Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible, arrivée ou absence marquée avant le jour ou e-mail d'équipe déjà utilisé.
+Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible, arrivée ou absence marquée avant le jour, e-mail d'équipe déjà utilisé ou trop de réservations à venir pour un e-mail, `429` trop de réservations ou d'essais de connexion.
 
 ### Sécurité
 
 - Toutes les règles sont vérifiées côté serveur.
 - Mots de passe hachés ; session dans un cookie signé à durée limitée, sans table dédiée, `HttpOnly`, `Secure` (en HTTPS) et `SameSite`.
-- Pas de limite de requêtes pour l'instant.
+- Formulaire public : 3 réservations à venir au plus par adresse e-mail, 10 réservations par heure par adresse IP. L'équipe connectée n'est pas limitée.
+- Connexion : 10 échecs par adresse IP et 20 par e-mail sur 15 minutes, puis `429`.
+- Les compteurs par IP et par e-mail de connexion sont en mémoire : un redémarrage les remet à zéro, et chaque instance a les siens. L'IP est la dernière adresse de `X-Forwarded-For` : il faut un proxy, et un seul, devant l'application. À revoir au choix du déploiement.
+- Le nom, repris dans les e-mails, tient sur une ligne de 60 caractères au plus, sans adresse web.
+- Mot de passe d'un collègue : 12 caractères au moins.
 - Aucune donnée personnelle dans les journaux ; secrets fournis par variables d'environnement.
 
 ## 7. Étapes
@@ -159,8 +163,8 @@ Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` c
 6. **Collègues** : mot de passe initial saisi par le membre qui ajoute le compte.
 7. **Mise à jour du service** : 5 secondes au plus.
 
-À décider avant la mise en ligne : durée de conservation des données des clients, mentions légales, création du premier compte en production et limite de requêtes.
+À décider avant la mise en ligne : durée de conservation des données des clients, mentions légales, création du premier compte en production et adaptation des limites de requêtes au déploiement.
 
 ## 10. Hors périmètre
 
-Limite de requêtes, réglage de la capacité par date, plan de salle, plusieurs restaurants, compte client, modification d'une réservation par le client, paiement ou acompte, SMS, e-mail de rappel, version anglaise, modification de la carte par l'équipe, rôles, suppression de compte et réinitialisation du mot de passe en ligne.
+Réglage de la capacité par date, plan de salle, plusieurs restaurants, compte client, modification d'une réservation par le client, paiement ou acompte, SMS, e-mail de rappel, version anglaise, modification de la carte par l'équipe, rôles, suppression de compte et réinitialisation du mot de passe en ligne.

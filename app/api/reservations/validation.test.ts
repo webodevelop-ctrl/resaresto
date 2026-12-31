@@ -101,7 +101,14 @@ describe("validateReservation", () => {
   it.each([
     ["time", 20],
     ["name", " "],
-    ["name", "a".repeat(101)],
+    ["name", "a".repeat(61)],
+    ["name", "Camille\nVotre carte est refusée"],
+    ["name", "Camille\rExemple"],
+    ["name", "Camille\u2028Exemple"],
+    ["name", "Gagné : https://evil.example/x"],
+    ["name", "Voir evil.example"],
+    ["name", "Voir www.evil.example"],
+    ["name", "Voir t.co/abc"],
     ["email", ""],
     ["phone", "appelez-moi"],
     ["phone", "123"],
@@ -110,6 +117,19 @@ describe("validateReservation", () => {
   ])("rejects %s = %j", (field, value) => {
     expect(errorFields({ [field]: value })).toEqual([field]);
   });
+});
+
+it.each([
+  "Jean-François d'Été",
+  "M. Dupont",
+  "M.Dupont",
+  "J.-P. Martin",
+  "Camille / Dominique",
+  "Nguyễn Thị Ánh",
+  "李小龙",
+  "a".repeat(60),
+])("accepts the name %j", (name) => {
+  expect(errorFields({ name })).toEqual([]);
 });
 
 it("reads a reservation id", () => {

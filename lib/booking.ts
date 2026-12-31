@@ -2,6 +2,9 @@ import { addDays, currentTime, isOpenDay, today } from "./dates";
 
 export const BOOKING_WINDOW_DAYS = 60;
 export const PUBLIC_PARTY_MAX = 8;
+
+/** Reservations to come for one email, when booking online. */
+export const PUBLIC_UPCOMING_MAX = 3;
 export const RESTAURANT_STREET = "12 rue de l'Exemple";
 export const RESTAURANT_CITY = "75000 Paris";
 export const RESTAURANT_MAP_HREF = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
