@@ -195,6 +195,54 @@ test("créneau plein, la page affiche Complet", async ({ page, bookings }) => {
   await expect(otherTime).toBeChecked();
 });
 
+test("« Arrivé » avant le jour venu : le client peut encore annuler", async ({
+  page,
+  request,
+  bookings,
+}) => {
+  const time = "20:00";
+  const date = await bookings.findFreeDay([time]);
+  await bookings.book({ date, time, partySize: 2 });
+  const [{ id }] = await bookings.listActive();
+  const text = await readEmail(
+    request,
+    bookings.email,
+    `[Chez Lina] Votre table du ${formatLongDay(date)} à ${formatTime(time)}`,
+  );
+  const link = text.match(/\/reservation\/[\w-]+/)?.[0];
+  expect(link, "lien d'annulation dans l'e-mail").toBeTruthy();
+
+  // Only this context is the team's: the page stays the customer's.
+  const login = await request.post("/api/auth", {
+    data: { email: "demo@example.com", password: "demo1234" },
+  });
+  expect(login.status()).toBe(204);
+  const setStatus = (status: string) =>
+    request.patch(`/api/reservations/${id}`, { data: { status } });
+
+  try {
+    // The call behind the "Arrivé" button of the dashboard.
+    const response = await setStatus("arrived");
+    expect
+      .soft(response.ok(), "« Arrivé » accepté avant le jour venu")
+      .toBe(false);
+
+    await page.goto(link!);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Votre table.",
+    );
+    await expect
+      .soft(page.getByText(/ne peut plus être annulée en ligne/))
+      .toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Annuler ma réservation" }),
+    ).toBeVisible();
+  } finally {
+    // An arrived customer cannot be cancelled: the cleanup would fail.
+    expect((await setStatus("booked")).status()).toBe(200);
+  }
+});
+
 test.describe("sur téléphone", () => {
   test.use({
     viewport: { width: 390, height: 844 },

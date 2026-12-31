@@ -209,6 +209,7 @@ describe("PATCH", () => {
   it.each([
     ["not_found", 404],
     ["conflict", 409],
+    ["too_early", 409],
   ] as const)("turns %s into %d", async (result, status) => {
     updateDouble.mockResolvedValue(result);
 

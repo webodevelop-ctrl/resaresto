@@ -80,7 +80,7 @@ Si le créneau s'est rempli entre-temps, le client voit un message clair, conser
 - **Collègues** : un membre connecté ajoute un collègue en saisissant son e-mail et un mot de passe initial. **[H]** En local, le premier compte est créé par `npm run seed`.
 - **Service du jour** : réservations d'aujourd'hui par créneau, avec nom, nombre de personnes, téléphone, note, statut et total de couverts par créneau.
 - **Mise à jour automatique** : toute réservation, annulation ou modification de statut apparaît en 5 secondes au plus, sans recharger la page. **[H pour le délai]**
-- **Statuts** : `booked` (prévu), `arrived` (arrivé), `no_show` (absent), `cancelled` (annulé). Un membre peut corriger une erreur entre prévu, arrivé et absent.
+- **Statuts** : `booked` (prévu), `arrived` (arrivé), `no_show` (absent), `cancelled` (annulé). Un membre peut corriger une erreur entre prévu, arrivé et absent. Arrivé et absent ne sont acceptés qu'à partir du jour de la réservation.
 - **Gestion** : consulter une autre date, annuler une réservation, ajouter une réservation prise par téléphone. **[H]**
 - Une réservation par téléphone respecte la capacité du créneau, mais peut dépasser 8 personnes. L'e-mail y est facultatif. **[H]**
 
@@ -117,7 +117,7 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 | `GET /api/reservations/token/:token` | Public, par lien | Lire sa réservation |
 | `DELETE /api/reservations/token/:token` | Public, par lien | Annuler (statut `cancelled`, la ligne est conservée) |
 
-Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible ou e-mail d'équipe déjà utilisé.
+Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible, arrivée ou absence marquée avant le jour ou e-mail d'équipe déjà utilisé.
 
 ### Sécurité
 

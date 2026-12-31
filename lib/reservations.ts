@@ -37,6 +37,9 @@ const ALLOWED_FROM: Record<ReservationStatus, ReservationStatus[]> = {
   cancelled: ["booked", "cancelled"],
 };
 
+// Nobody has arrived, or failed to, before the day of the reservation.
+const NOT_BEFORE_THE_DAY: ReservationStatus[] = ["arrived", "no_show"];
+
 // "r" is the reservation and "s" its slot.
 const COLUMNS = `r.id, r.date, s.time, r.party_size AS "partySize", r.name,
   r.email, r.phone, r.note, r.status, r.created_at AS "createdAt"`;
@@ -132,7 +135,8 @@ export type StatusUpdate = { reservation: Reservation; changed: boolean };
 export async function updateReservationStatus(
   id: number,
   status: ReservationStatus,
-): Promise<StatusUpdate | "not_found" | "conflict"> {
+): Promise<StatusUpdate | "not_found" | "conflict" | "too_early"> {
+  const lastDay = NOT_BEFORE_THE_DAY.includes(status) ? today() : null;
   // One statement checks and writes, so concurrent changes cannot interleave.
   const { rows } = await getPool().query<Reservation & { changed: boolean }>(
     `WITH previous AS (
@@ -141,19 +145,24 @@ export async function updateReservationStatus(
      UPDATE reservations r SET status = $2
      FROM slots s, previous p
      WHERE r.id = p.id AND s.id = r.slot_id AND p.status = ANY ($3::text[])
+       AND ($4::date IS NULL OR r.date <= $4::date)
      RETURNING ${COLUMNS}, p.status <> $2 AS changed`,
-    [id, status, ALLOWED_FROM[status]],
+    [id, status, ALLOWED_FROM[status], lastDay],
   );
   if (rows[0]) {
     const { changed, ...reservation } = rows[0];
     return { reservation, changed };
   }
 
-  const existing = await getPool().query(
-    "SELECT 1 FROM reservations WHERE id = $1",
-    [id],
-  );
-  return existing.rows.length > 0 ? "conflict" : "not_found";
+  const { rows: existing } = await getPool().query<
+    Pick<Reservation, "status" | "date">
+  >("SELECT status, date FROM reservations WHERE id = $1", [id]);
+  if (!existing[0]) return "not_found";
+  const isTooEarly =
+    lastDay !== null &&
+    existing[0].status !== "cancelled" &&
+    existing[0].date > lastDay;
+  return isTooEarly ? "too_early" : "conflict";
 }
 
 /** Finds the reservation of a cancellation link. */

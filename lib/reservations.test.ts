@@ -60,9 +60,13 @@ it("lists the reservations of a day", async () => {
 });
 
 it.each([
-  ["arrived", ["booked", "arrived", "no_show"]],
-  ["cancelled", ["booked", "cancelled"]],
-] as const)("moves to %s only from %j", async (status, from) => {
+  ["arrived", ["booked", "arrived", "no_show"], "2026-01-16"],
+  ["no_show", ["booked", "arrived", "no_show"], "2026-01-16"],
+  ["booked", ["booked", "arrived", "no_show"], null],
+  ["cancelled", ["booked", "cancelled"], null],
+] as const)("moves to %s only from %j, up to %s", async (status, from, day) => {
+  // Already the 16th in Paris.
+  vi.useFakeTimers({ now: new Date("2026-01-15T23:30:00Z") });
   query.mockResolvedValue({
     rows: [{ ...reservation, status, changed: true }],
   });
@@ -75,6 +79,7 @@ it.each([
     1,
     status,
     from,
+    day,
   ]);
 });
 
@@ -85,6 +90,18 @@ it("tells a forbidden change from an unknown reservation", async () => {
 
   query.mockResolvedValue({ rows: [] });
   expect(await updateReservationStatus(1, "booked")).toBe("not_found");
+});
+
+it.each([
+  ["arrived", "booked", "too_early"],
+  ["no_show", "booked", "too_early"],
+  ["arrived", "cancelled", "conflict"],
+] as const)("refuses %s before the day when %s: %s", async (to, from, why) => {
+  vi.useFakeTimers({ now: new Date("2026-01-14T10:00:00Z") });
+  query.mockResolvedValueOnce({ rows: [] });
+  query.mockResolvedValueOnce({ rows: [{ status: from, date: input.date }] });
+
+  expect(await updateReservationStatus(1, to)).toBe(why);
 });
 
 it("lets a customer cancel until the day itself, included", () => {

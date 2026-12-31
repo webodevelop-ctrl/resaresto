@@ -106,6 +106,15 @@ export function createPatchHandler({
           { status: 404 },
         );
       }
+      if (result === "too_early") {
+        return Response.json(
+          {
+            error:
+              "Un client ne peut être marqué arrivé ou absent qu'à partir du jour de sa réservation.",
+          },
+          { status: 409 },
+        );
+      }
       if (result === "conflict") {
         return Response.json(
           {
