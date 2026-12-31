@@ -11,3 +11,4 @@ skills-lock.json
 .impeccable/mocks/
 .impeccable/questions/
 .impeccable/review/
+.impeccable/hook.cache.json

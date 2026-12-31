@@ -1,0 +1,20 @@
+# Secrets
+.env*
+
+.git
+.github
+.claude
+.impeccable
+.playwright-mcp
+.next
+node_modules
+coverage
+e2e
+playwright-report
+test-results
+*.md
+*.tsbuildinfo
+.DS_Store
+Dockerfile
+.dockerignore
+deploy.staging.json
