@@ -94,7 +94,7 @@ Trois tables :
 - `slots` : `id`, `time` (unique), `capacity` (10 par défaut).
 - `reservations` : `id`, `date`, `slot_id`, `party_size`, `name`, `email`, `phone`, `note`, `status`, `cancel_token_hash`, `created_at`.
 
-Les migrations créent les tables et les 8 horaires. `npm run seed` ajoute les données de démo : un compte d'équipe et des réservations fictives, dont certaines aujourd'hui. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production.
+Les migrations créent les tables et les 8 horaires. `npm run seed` remet les données de démo à neuf : il crée le compte d'équipe de démo s'il manque, remet les créneaux à 10 couverts, efface **toutes** les réservations et en recrée dix, fictives, sur les deux prochains jours d'ouverture, aujourd'hui compris, dont 6 couverts à 20h00 le premier. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production.
 
 ### API
 

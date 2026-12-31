@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets : seul l'exemple est versionné
+.env*
+!.env.example
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+
+.DS_Store
+.claude/settings.local.json

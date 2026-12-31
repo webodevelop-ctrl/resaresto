@@ -1,0 +1,36 @@
+// Days are "YYYY-MM-DD" text, which sorts and compares in date order. UTC is
+// only used for calendar arithmetic: it has no daylight saving time.
+
+const parisDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** The current day in Paris. */
+export function today(): string {
+  return parisDay.format(new Date());
+}
+
+/** True for a day that exists: "2026-02-30" does not. */
+export function isDay(value: unknown): value is string {
+  if (typeof value !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+}
+
+export function addDays(day: string, count: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+/** The restaurant is closed on Sunday (0) and Monday (1). */
+export function isOpenDay(day: string): boolean {
+  return new Date(`${day}T00:00:00Z`).getUTCDay() > 1;
+}
