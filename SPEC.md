@@ -106,6 +106,7 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 
 | Méthode et route | Accès | Rôle |
 |---|---|---|
+| `GET /api/health` | Public | État du service : `200` si l'application et la base répondent, `503` si la base échoue ou ne répond pas en 3 secondes |
 | `POST /api/auth`, `DELETE /api/auth` | Public / équipe | Connexion, déconnexion |
 | `POST /api/users` | Équipe | Ajouter un collègue |
 | `GET /api/slots` | Équipe | Lire les créneaux et leur capacité |
@@ -117,7 +118,7 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 | `GET /api/reservations/token/:token` | Public, par lien | Lire sa réservation |
 | `DELETE /api/reservations/token/:token` | Public, par lien | Annuler (statut `cancelled`, la ligne est conservée) |
 
-Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible, arrivée ou absence marquée avant le jour, e-mail d'équipe déjà utilisé ou trop de réservations à venir pour un e-mail, `429` trop de réservations ou d'essais de connexion.
+Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` créneau complet, annulation devenue impossible, arrivée ou absence marquée avant le jour, e-mail d'équipe déjà utilisé ou trop de réservations à venir pour un e-mail, `429` trop de réservations ou d'essais de connexion, `503` base injoignable (`/api/health`).
 
 ### Sécurité
 
