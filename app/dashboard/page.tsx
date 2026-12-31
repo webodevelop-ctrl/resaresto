@@ -1,16 +1,47 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
-import { LogoutButton } from "./logout-button";
+import { isDay, today } from "@/lib/dates";
+import { listReservations } from "@/lib/reservations";
+import { getCurrentService } from "@/lib/service";
+import { listSlots } from "@/lib/slots";
+import { ServiceBoard } from "./service-board";
+import { TeamHeader } from "./team-header";
 
 export const metadata: Metadata = { title: "Service du jour | Chez Lina" };
 
-export default async function DashboardPage() {
+type DashboardPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
   await requireSession();
 
+  const { date = today(), service } = await searchParams;
+  if (!isDay(date)) redirect("/dashboard");
+
+  const [slots, reservations] = await Promise.all([
+    listSlots(),
+    listReservations(date),
+  ]);
+
   return (
-    <main className="mx-auto flex max-w-5xl items-center justify-between gap-4 p-4">
-      <h1 className="text-2xl font-semibold">Service du jour</h1>
-      <LogoutButton />
-    </main>
+    <>
+      <TeamHeader />
+      <ServiceBoard
+        key={date}
+        date={date}
+        isToday={date === today()}
+        initialService={
+          service === "lunch" || service === "dinner"
+            ? service
+            : getCurrentService()
+        }
+        initialSlots={slots}
+        initialReservations={reservations}
+      />
+    </>
   );
 }

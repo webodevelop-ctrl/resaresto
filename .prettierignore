@@ -8,3 +8,6 @@ next-env.d.ts
 package-lock.json
 skills-lock.json
 *.md
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/

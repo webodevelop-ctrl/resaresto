@@ -1,3 +1,8 @@
+import {
+  BOOKING_WINDOW_DAYS,
+  PUBLIC_PARTY_MAX,
+  RESTAURANT_PHONE,
+} from "@/lib/booking";
 import { addDays, isDay, isOpenDay, today } from "@/lib/dates";
 import {
   RESERVATION_STATUSES,
@@ -6,12 +11,9 @@ import {
 } from "@/lib/reservations";
 import { parseEmail, parseText, toFields } from "@/lib/validation";
 
-const BOOKING_WINDOW_DAYS = 60;
-const PUBLIC_PARTY_MAX = 8;
 const TEAM_PARTY_MAX = 999;
 const NAME_MAX_LENGTH = 100;
 const NOTE_MAX_LENGTH = 500;
-const RESTAURANT_PHONE = "01 99 00 12 34";
 
 export type FieldErrors = Partial<Record<keyof NewReservation, string>>;
 

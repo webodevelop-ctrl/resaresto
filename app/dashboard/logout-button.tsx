@@ -21,7 +21,7 @@ export function LogoutButton() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {state === "failed" && (
         <p role="alert" className="text-sm text-destructive">
           La déconnexion a échoué. Réessayez.
@@ -31,6 +31,7 @@ export function LogoutButton() {
         variant="outline"
         onClick={handleClick}
         disabled={state === "pending"}
+        className="h-11 px-4 text-base"
       >
         Se déconnecter
       </Button>

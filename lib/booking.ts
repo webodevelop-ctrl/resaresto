@@ -1,0 +1,73 @@
+import { addDays, currentTime, isOpenDay, today } from "./dates";
+
+export const BOOKING_WINDOW_DAYS = 60;
+export const PUBLIC_PARTY_MAX = 8;
+export const RESTAURANT_STREET = "12 rue de l'Exemple";
+export const RESTAURANT_CITY = "75000 Paris";
+export const RESTAURANT_MAP_HREF = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${RESTAURANT_STREET}, ${RESTAURANT_CITY}`,
+)}`;
+export const RESTAURANT_PHONE = "01 99 00 12 34";
+export const RESTAURANT_PHONE_HREF = "tel:+33199001234";
+
+/** The first field of the booking bar: the browser scrolls to it and focuses it. */
+export const BOOKING_HREF = "#booking-date";
+
+// The same times as in migrations/002_create_slots.sql.
+export const LUNCH_TIMES = ["12:00", "12:30", "13:00", "13:30"];
+export const DINNER_TIMES = ["19:30", "20:00", "20:30", "21:00"];
+
+/** The open days on which a customer can book, today included. */
+export function listBookableDays(firstDay = today()): string[] {
+  return Array.from({ length: BOOKING_WINDOW_DAYS + 1 }, (_, offset) =>
+    addDays(firstDay, offset),
+  ).filter(isOpenDay);
+}
+
+/**
+ * The day to suggest when booking from the page of a given day: itself, or the
+ * next open one. Null for a day outside the booking window.
+ */
+export function suggestBookingDay(day: string): string | null {
+  if (day < today()) return null;
+  return listBookableDays().find((bookable) => bookable >= day) ?? null;
+}
+
+const SUGGESTED_TIME = "20:00";
+
+/**
+ * The booking to suggest first: 20:00 on the first bookable day. Today, once
+ * 20:00 has passed, the next time, then the next open day. Only a suggestion:
+ * earlier times of the day stay bookable.
+ */
+export function suggestBooking(
+  days = listBookableDays(),
+  day = today(),
+  time = currentTime(),
+): { date: string; time: string } {
+  if (days[0] !== day) return { date: days[0], time: SUGGESTED_TIME };
+  const next = DINNER_TIMES.find(
+    (dinner) => dinner >= SUGGESTED_TIME && dinner >= time,
+  );
+  return next
+    ? { date: day, time: next }
+    : { date: days[1], time: SUGGESTED_TIME };
+}
+
+// A day is a calendar date: UTC keeps it from shifting.
+const dayLabel = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "long",
+});
+
+/** "2026-01-15" becomes "jeu. 15 janvier". */
+export function formatDay(day: string): string {
+  return dayLabel.format(new Date(`${day}T00:00:00Z`));
+}
+
+/** "20:00" becomes "20h00". */
+export function formatTime(time: string): string {
+  return time.replace(":", "h");
+}

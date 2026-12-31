@@ -13,6 +13,18 @@ export function today(): string {
   return parisDay.format(new Date());
 }
 
+const parisTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Paris",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** The current time in Paris, "HH:MM". */
+export function currentTime(): string {
+  return parisTime.format(new Date());
+}
+
 /** True for a day that exists: "2026-02-30" does not. */
 export function isDay(value: unknown): value is string {
   if (typeof value !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) {

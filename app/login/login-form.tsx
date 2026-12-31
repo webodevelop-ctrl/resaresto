@@ -52,26 +52,36 @@ export function LoginForm() {
           </Alert>
         )}
         <Field>
-          <FieldLabel htmlFor="email">E-mail</FieldLabel>
+          <FieldLabel htmlFor="email" className="text-base">
+            E-mail
+          </FieldLabel>
           <Input
             id="email"
             name="email"
             type="email"
             autoComplete="username"
+            className="h-12 md:text-base"
             required
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
+          <FieldLabel htmlFor="password" className="text-base">
+            Mot de passe
+          </FieldLabel>
           <Input
             id="password"
             name="password"
             type="password"
             autoComplete="current-password"
+            className="h-12 md:text-base"
             required
           />
         </Field>
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          disabled={pending}
+          className="h-14 text-lg font-semibold"
+        >
           {pending ? "Connexion…" : "Se connecter"}
         </Button>
       </FieldGroup>

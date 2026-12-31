@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T08:35:03.880Z",
+  "title": "Design System: Chez Lina",
+  "extensions": {
+    "colorMeta": {
+      "bleu-franc": {
+        "role": "primary",
+        "displayName": "Bleu franc",
+        "canonical": "oklch(0.47 0.27 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.095 264)",
+          "oklch(0.27 0.189 264)",
+          "oklch(0.38 0.243 264)",
+          "oklch(0.5 0.27 264)",
+          "oklch(0.61 0.216 264)",
+          "oklch(0.73 0.135 264)",
+          "oklch(0.84 0.076 264)",
+          "oklch(0.95 0.024 264)"
+        ]
+      },
+      "blanc": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.38 0 0)",
+          "oklch(0.5 0 0)",
+          "oklch(0.61 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "oklch(0.16 0.012 262)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 262)",
+          "oklch(0.27 0.008 262)",
+          "oklch(0.38 0.011 262)",
+          "oklch(0.5 0.012 262)",
+          "oklch(0.61 0.01 262)",
+          "oklch(0.73 0.006 262)",
+          "oklch(0.84 0.003 262)",
+          "oklch(0.95 0.001 262)"
+        ]
+      },
+      "gris-texte": {
+        "role": "neutral",
+        "displayName": "Gris texte",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.38 0 0)",
+          "oklch(0.5 0 0)",
+          "oklch(0.61 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "gris-survol": {
+        "role": "neutral",
+        "displayName": "Gris survol",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.38 0 0)",
+          "oklch(0.5 0 0)",
+          "oklch(0.61 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Le titre d'ouverture, sur la photo."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Les titres de section."
+      },
+      "course": {
+        "displayName": "Course",
+        "purpose": "Entrées, Plats, Desserts."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Les noms des plats."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Les informations pratiques."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Les boutons de réservation."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Les libellés des champs de la barre."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "hero-settle",
+        "value": "1.6s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "La photo d'ouverture passe de l'échelle 1.05 à 1, une fois."
+      },
+      {
+        "name": "reveal-text",
+        "value": "ease-out both; view(); entry 0% entry 90%",
+        "purpose": "Les textes apparaissent en montant de 1.5rem, au défilement."
+      },
+      {
+        "name": "reveal-photo",
+        "value": "ease-out both; view-timeline --photo; entry 0% cover 50%",
+        "purpose": "Les photos passent de l'échelle 1.1 à 1 dans leur boîte."
+      },
+      {
+        "name": "header-solid",
+        "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "L'en-tête devient blanc après défilement."
+      },
+      {
+        "name": "sticky-cta",
+        "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Le bouton collant entre et sort par le bas, sur téléphone."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action fixe, téléphone",
+      "kind": "button",
+      "refersTo": "cta-sticky",
+      "description": "Collée en bas du téléphone quand aucune autre action de réservation n'est à l'écran.",
+      "html": "<a class=\"ds-cta-sticky\" href=\"#reserver\">Réserver une table</a>",
+      "css": ".ds-cta-sticky { display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: var(--primary); color: var(--primary-foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); font-size: 18px; font-weight: 600; text-decoration: none; border-radius: 0; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); width: 100%; min-height: 64px; } .ds-cta-sticky:hover { background: color-mix(in oklch, var(--primary), black 15%); } .ds-cta-sticky:focus-visible { outline: 3px solid white; outline-offset: -6px; }"
+    },
+    {
+      "name": "Action fixe, en-tête",
+      "kind": "button",
+      "refersTo": "cta-header",
+      "description": "Dans l'en-tête sur grand écran, à la même condition.",
+      "html": "<a class=\"ds-cta-header\" href=\"#reserver\">Réserver une table</a>",
+      "css": ".ds-cta-header { display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: var(--primary); color: var(--primary-foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); font-size: 18px; font-weight: 600; text-decoration: none; border-radius: 0; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); width: max-content; height: 72px; padding: 0 32px; } .ds-cta-header:hover { background: color-mix(in oklch, var(--primary), black 15%); } .ds-cta-header:focus-visible { outline: 3px solid white; outline-offset: -6px; }"
+    },
+    {
+      "name": "Action sur fond bleu",
+      "kind": "button",
+      "refersTo": "cta-on-blue",
+      "description": "Dans la section bleue finale.",
+      "html": "<div class=\"ds-blue\"><a class=\"ds-cta-on-blue\" href=\"#reserver\">Réserver une table</a></div>",
+      "css": ".ds-blue { background: var(--primary); padding: 40px; } .ds-cta-on-blue { display: inline-flex; align-items: center; justify-content: center; height: 72px; padding: 0 40px; background: white; color: var(--primary); font-family: var(--font-sans, 'Mona Sans', sans-serif); font-size: 20px; font-weight: 600; text-decoration: none; } .ds-cta-on-blue:hover { background: color-mix(in oklch, white, var(--primary) 12%); } .ds-cta-on-blue:focus-visible { outline: 3px solid white; outline-offset: 4px; }"
+    },
+    {
+      "name": "Champ de réservation",
+      "kind": "input",
+      "refersTo": "booking-field",
+      "description": "Un select natif avec son libellé, dans la barre.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-f1\">Personnes</label><select class=\"ds-field-select\" id=\"ds-f1\"><option>2 personnes</option></select><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></div>",
+      "css": ".ds-field { position: relative; background: var(--background); color: var(--foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); } .ds-field-label { position: absolute; top: 16px; left: 24px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); pointer-events: none; } .ds-field-select { appearance: none; box-sizing: border-box; width: 100%; height: 88px; padding: 28px 40px 0 24px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; outline: none; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-field-select:hover { background: var(--muted); } .ds-field-select:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; } .ds-chevron { position: absolute; right: 16px; bottom: 24px; width: 20px; height: 20px; pointer-events: none; }"
+    },
+    {
+      "name": "Barre de réservation",
+      "kind": "custom",
+      "refersTo": "booking-submit",
+      "description": "Personnes, jour, heure et bouton, sur la photo.",
+      "html": "<form class=\"ds-bar\" aria-label=\"Réserver une table\"><div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-p\">Personnes</label><select class=\"ds-field-select\" id=\"ds-p\"><option>2 personnes</option></select><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></div><div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-d\">Jour</label><select class=\"ds-field-select\" id=\"ds-d\"><option>jeu. 31 décembre</option></select><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></div><div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-t\">Heure</label><select class=\"ds-field-select\" id=\"ds-t\"><option>20h00</option></select><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></div><button class=\"ds-submit\" type=\"button\">Réserver une table</button></form>",
+      "css": ".ds-bar { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; background: var(--background); } .ds-field { position: relative; background: var(--background); color: var(--foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); } .ds-field-label { position: absolute; top: 16px; left: 24px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); pointer-events: none; } .ds-field-select { appearance: none; box-sizing: border-box; width: 100%; height: 88px; padding: 28px 40px 0 24px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; outline: none; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-field-select:hover { background: var(--muted); } .ds-field-select:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; } .ds-chevron { position: absolute; right: 16px; bottom: 24px; width: 20px; height: 20px; pointer-events: none; } .ds-submit { box-sizing: border-box; min-height: 88px; padding: 0 32px; border: 0; border-radius: 0; background: var(--primary); color: var(--primary-foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); font-size: 18px; font-weight: 600; white-space: nowrap; cursor: pointer; outline: none; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-submit:hover { background: color-mix(in oklab, var(--primary) 80%, transparent); } .ds-submit:focus-visible { box-shadow: inset 0 0 0 3px white; } .ds-submit:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "En-tête",
+      "kind": "nav",
+      "description": "État après défilement : fond blanc opaque. Sur la photo, il est transparent avec un texte blanc.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#top\">Chez Lina</a><nav class=\"ds-nav\" aria-label=\"Navigation principale\"><a class=\"ds-link\" href=\"#carte\">La carte</a><a class=\"ds-link\" href=\"#infos\">Nous trouver</a></nav></header>",
+      "css": ".ds-header { display: flex; align-items: center; gap: 32px; height: 72px; padding: 0 40px; background: var(--background); color: var(--foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); } .ds-brand { margin-right: 16px; color: inherit; text-decoration: none; font-size: 30px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; } .ds-nav { display: flex; gap: 32px; font-size: 18px; font-weight: 500; } .ds-link { padding: 8px 0; color: inherit; text-decoration: none; text-underline-offset: 6px; } .ds-link:hover { text-decoration: underline; } .ds-brand:focus-visible, .ds-link:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }"
+    },
+    {
+      "name": "Plat",
+      "kind": "custom",
+      "description": "Une ligne de la carte, sans carte ni filet.",
+      "html": "<div class=\"ds-dish\"><div><p class=\"ds-dish-name\">Bavette, frites</p><p class=\"ds-dish-detail\">herbes fraîches</p></div><p class=\"ds-dish-price\">22&nbsp;€</p></div>",
+      "css": ".ds-dish { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; color: var(--foreground); font-family: var(--font-sans, 'Mona Sans', sans-serif); } .ds-dish-name { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; } .ds-dish-detail { margin: 4px 0 0; font-size: 18px; color: var(--muted-foreground); } .ds-dish-price { margin: 0; font-size: 24px; font-weight: 500; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La table du soir",
+    "overview": "On voit la table, et on la réserve dessus. Une photo sombre et chaude remplit l'écran. Le titre, blanc et très grand, se pose directement sur elle. La barre de réservation est là, sans clic de plus.\n\nLe reste est moderne et direct : une seule famille de caractères, large et grasse dans les titres, des angles nets, des aplats de couleur. Les photos apportent la chaleur ; l'interface reste blanche, encre et bleue. Le bleu marque l'action, puis remplit toute la dernière section, où l'on réserve encore.\n\nCe système est tiré de l'accueil (`/`), la seule page publique construite. `/reserver` et `/reservation/[token]` n'existent pas encore : elles devront le suivre. `/login` et `/dashboard` prennent la police et le bleu par les variables partagées, mais gardent les formes arrondies de shadcn.",
+    "keyCharacteristics": [
+      "Photos à fond perdu, sans marge ni contour.",
+      "Mona Sans seule, en graisse 800 dans les titres.",
+      "Un seul accent, le bleu franc.",
+      "Angles droits, aucune ombre, sur les pages publiques.",
+      "« Réserver une table » toujours à portée.",
+      "Apparitions discrètes au défilement."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Le bleu franc est le seul accent. Il dit « réserver » ou il remplit une section entière ; il ne décore jamais un détail.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Veil Rule",
+        "body": "Le texte sur une photo est lisible grâce à un voile uni, jamais grâce à un dégradé ou à un flou.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Mona Sans porte tout. Les titres utilisent l'utilitaire `display` ; aucune seconde police n'entre.",
+        "section": "typography"
+      },
+      {
+        "name": "The Always In Reach Rule",
+        "body": "Une action « Réserver une table » est toujours visible. Quand aucune action de la page (`data-booking`) n'est à l'écran, elle apparaît dans l'en-tête sur grand écran, ou collée en bas sur téléphone.",
+        "section": "layout"
+      },
+      {
+        "name": "The Visible First Rule",
+        "body": "Le contenu est visible par défaut. Les animations s'ajoutent seulement si le navigateur les gère et si le visiteur n'a pas demandé moins de mouvement.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do garder « Réserver une table » toujours à portée, avec ces mots exacts.",
+      "Do réserver le bleu franc (`--primary`) à l'action et aux grands aplats.",
+      "Do utiliser Mona Sans avec l'utilitaire `display` pour les titres.",
+      "Do laisser les photos aller jusqu'aux bords et se toucher.",
+      "Do garder les angles droits (0px) sur les pages publiques, y compris `/reserver` et `/reservation/[token]` quand elles seront construites.",
+      "Do garder les apparitions discrètes, et tout le contenu visible sans animation."
+    ],
+    "donts": [
+      "Don't ajouter un second accent de couleur.",
+      "Don't utiliser de dégradé, ni sur une photo, ni sur un fond.",
+      "Don't utiliser d'effet de verre, de flou ou de barre translucide : la barre et l'en-tête blanc sont opaques.",
+      "Don't encadrer les photos, les plats ou les sections.",
+      "Don't aller vers le rétro : pas de fond crème, de serif nostalgique ou d'ardoise.",
+      "Don't reprendre les formes arrondies de l'espace équipe sur les pages publiques."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "43806773844189dc1866c7c9bea62900e0f293fcd44c1163a107fb9903cf86cf"
+  }
+}
