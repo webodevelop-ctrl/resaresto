@@ -1,5 +1,6 @@
 import pg from "pg";
 
+// A socket path, which starts with "/", is local too: see below.
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1"];
 
 /**
