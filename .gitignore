@@ -16,3 +16,4 @@ playwright-report/
 .DS_Store
 .claude/settings.local.json
 CLAUDE.local.md
+.claude/worktrees/
