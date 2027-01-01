@@ -78,7 +78,7 @@ Si le créneau s'est rempli entre-temps, le client voit un message clair, conser
 
 - **Connexion** : un compte par membre, avec e-mail et mot de passe, et une déconnexion.
 - **Collègues** : un membre connecté ajoute un collègue en saisissant son e-mail et un mot de passe initial. **[H]** En local, le premier compte est créé par `npm run seed`.
-- **Service du jour** : réservations d'aujourd'hui par créneau, avec nom, nombre de personnes, téléphone, note, statut et total de couverts par créneau.
+- **Service du jour** : réservations d'aujourd'hui par créneau, avec nom, nombre de personnes, téléphone, note, date et heure de réception (« Reçue le 12 janvier à 23h30 », heure de Paris), statut et total de couverts par créneau.
 - **Mise à jour automatique** : toute réservation, annulation ou modification de statut apparaît en 5 secondes au plus, sans recharger la page. **[H pour le délai]**
 - **Statuts** : `booked` (prévu), `arrived` (arrivé), `no_show` (absent), `cancelled` (annulé). Un membre peut corriger une erreur entre prévu, arrivé et absent. Arrivé et absent ne sont acceptés qu'à partir du jour de la réservation.
 - **Gestion** : consulter une autre date, annuler une réservation, ajouter une réservation prise par téléphone. **[H]**
