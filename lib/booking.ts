@@ -116,3 +116,24 @@ export function formatPartySize(partySize: number): string {
 export function formatTime(time: string): string {
   return time.replace(":", "h");
 }
+
+// Unlike a booking, a reception is an instant: it is read in Paris time.
+const receivedLabel = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** An instant, as a Date or ISO text, becomes "Reçue le 12 janvier à 23h30". */
+export function formatReceivedAt(createdAt: Date | string): string {
+  const parts = Object.fromEntries(
+    receivedLabel
+      .formatToParts(new Date(createdAt))
+      .map(({ type, value }) => [type, value]),
+  );
+  const day = parts.day === "1" ? "1er" : parts.day;
+  return `Reçue le ${day} ${parts.month} à ${parts.hour}h${parts.minute}`;
+}
