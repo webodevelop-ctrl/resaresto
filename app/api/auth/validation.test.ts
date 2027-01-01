@@ -9,6 +9,10 @@ it("normalizes the email and leaves the password untouched", () => {
   ).toEqual({ email: "lina@example.com", password: " Demo " });
 });
 
+it("accepts an email of 254 characters", () => {
+  expect(parseLogin({ ...valid, email: "a".repeat(254) })).not.toBeNull();
+});
+
 it.each([
   null,
   "text",
