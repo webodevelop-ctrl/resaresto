@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { addDays, isDay, isOpenDay, today } from "./dates";
+import { addDays, currentTime, isDay, isOpenDay, today } from "./dates";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -14,6 +14,15 @@ it.each([
   vi.useFakeTimers({ now: new Date(instant) });
 
   expect(today()).toBe(day);
+});
+
+it.each([
+  ["2026-01-14T22:59:00Z", "23:59"],
+  ["2026-07-14T22:05:00Z", "00:05"],
+])("at %s, the time in Paris is %s", (instant, time) => {
+  vi.useFakeTimers({ now: new Date(instant) });
+
+  expect(currentTime()).toBe(time);
 });
 
 it("recognizes the days that exist", () => {
