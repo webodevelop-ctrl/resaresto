@@ -7,6 +7,7 @@ export type ApiFailure = {
 
 export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
 
+// A read that takes longer is given up: the page says the network failed.
 const READ_TIMEOUT_MS = 8000;
 
 function failure(
