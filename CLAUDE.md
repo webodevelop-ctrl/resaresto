@@ -10,7 +10,7 @@ Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un 
 
 - `npm run dev` : le site, sur le port 3000
 - `npm run test` : les tests unitaires (Vitest)
-- `npm run test:e2e` : les tests de bout en bout (Playwright)
+- `npm run test:e2e` : les tests de bout en bout (Playwright), sur le port 3000 ou celui de `PORT`
 - `npm run lint`, `npm run build`, `npm start`
 - `npm run migrate` : applique les migrations. Seul l'humain la lance.
 - `npm run seed` : remet les données de démo à neuf (compte de démo, créneaux, réservations de démo). Seul l'humain le lance.

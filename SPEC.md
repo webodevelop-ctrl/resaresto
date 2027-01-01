@@ -27,8 +27,10 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 
 - Le site public existe en français et en anglais. L'espace équipe et les e-mails restent en français.
 - Le français garde ses adresses ; l'anglais les reprend sous `/en` (`/en`, `/en/reserver`). Le visiteur choisit sa langue par le lien « EN » ou « FR » de l'en-tête ; le site ne la devine pas et ne la mémorise pas.
-- Page traduite à ce jour : l'accueil. Une adresse `/en/…` sans page anglaise renvoie vers la page française, avec ses paramètres.
+- Une page est traduite dès qu'elle existe sous `app/(en)/en/`. Une adresse `/en/…` sans page anglaise renvoie vers la page française, avec ses paramètres.
 - Les textes vivent dans `lib/texts/`, un fichier par page, avec le français et l'anglais ; `site.ts` porte ceux de l'en-tête et du pied de page. Les plats sont traduits dans `lib/menu.ts`, à côté de leur prix.
+- Une page anglaise appelle l'API avec l'en-tête `X-Lang: en` (`callApi`, option `lang`), pour recevoir les messages d'erreur dans sa langue. Sans lui, l'API répond en français.
+- L'e-mail de confirmation ouvre la page française de la réservation ; le lien « EN » mène à la version anglaise.
 - Pour traduire une page : son fichier dans `lib/texts/`, un composant commun qui reçoit `lang`, une page sous `app/(fr)/` et une sous `app/(en)/en/`, et `translatedPath` sur `SiteHeader`. Modèle : `components/home/home-page.tsx`.
 
 ### Accueil

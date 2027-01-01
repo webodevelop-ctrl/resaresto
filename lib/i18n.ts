@@ -1,6 +1,14 @@
 export const LANGS = ["fr", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
+/** Sent by our pages: Accept-Language is the browser's language, not theirs. */
+export const LANG_HEADER = "X-Lang";
+
+/** The language of the page that calls the API. French unless it says so. */
+export function readLang(request: Request): Lang {
+  return request.headers.get(LANG_HEADER) === "en" ? "en" : "fr";
+}
+
 /** The address of a public page in a language: "/reserver", "/en/reserver". */
 export function localizePath(lang: Lang, path: string): string {
   if (lang === "fr") return path;

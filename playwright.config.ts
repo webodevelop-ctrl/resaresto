@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://localhost:3000";
+// Another port tests another copy of the code: PORT=3101 npm run test:e2e.
+const port = process.env.PORT ?? "3000";
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,7 +17,9 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run dev",
+    command: `npm run dev -- --port ${port}`,
+    // The link in the emails must lead to the server under test.
+    env: { APP_URL: baseURL },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -53,23 +53,12 @@ test("la page 404 est complète sans JavaScript, et en français", async ({
   }
 });
 
-// To update when /reserver and /privatiser are translated.
-test("une page pas encore traduite mène à la page française", async ({
+// The team pages stay in French.
+test("une page sans version anglaise mène à la page française", async ({
   page,
 }) => {
-  await page.goto("/en");
-  const bar = page.getByRole("form", { name: "Book a table" });
-  await bar.getByLabel("Guests").selectOption("4");
-  await bar.getByLabel("Time").selectOption("19:30");
-  const day = await bar.getByLabel("Day").inputValue();
-  await bar.getByRole("button", { name: "Book a table" }).click();
-  await expect(page).toHaveURL(
-    `/reserver?date=${day}&partySize=4&time=19%3A30`,
-  );
-
-  await page.goto("/en");
-  await page.getByRole("link", { name: "Hire the whole restaurant" }).click();
-  await expect(page).toHaveURL("/privatiser");
+  await page.goto("/en/login?next=1");
+  await expect(page).toHaveURL("/login?next=1");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });
 

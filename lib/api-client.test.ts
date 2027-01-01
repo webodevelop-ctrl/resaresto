@@ -25,6 +25,15 @@ describe("callApi", () => {
     });
   });
 
+  it("gives the language of an English page", async () => {
+    const fetchMock = mockFetch(async () => Response.json({}));
+    await callApi("/x", { method: "DELETE", lang: "en" });
+    expect(fetchMock).toHaveBeenCalledWith("/x", {
+      method: "DELETE",
+      headers: { "X-Lang": "en" },
+    });
+  });
+
   it("returns the messages of the API", async () => {
     mockFetch(async () =>
       Response.json(
