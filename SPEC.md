@@ -169,3 +169,85 @@ Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` c
 ## 10. Hors périmètre
 
 Réglage de la capacité par date, plan de salle, plusieurs restaurants, compte client, modification d'une réservation par le client, paiement ou acompte, SMS, e-mail de rappel, version anglaise, modification de la carte par l'équipe, rôles, suppression de compte et réinitialisation du mot de passe en ligne.
+
+## Liste d'attente
+
+Statut : cadrée, pas encore construite
+
+Les mots **alerte**, **créneau**, **horaire** et **inscription** sont définis dans `GLOSSAIRE.md`.
+
+### But
+
+Remplir les places qui se libèrent, en prévenant les clients qui n'ont pas pu réserver le créneau voulu.
+
+### Comportement attendu
+
+**Inscription**
+
+- Dans `/reserver`, un lien « Me prévenir » apparaît sous chaque heure qui n'a pas assez de places pour le groupe, même si elle n'affiche pas « Complet ».
+- Il n'apparaît pas si la capacité de l'horaire est à 0, ni une fois l'heure du créneau passée.
+- Il ouvre un court formulaire qui demande seulement l'e-mail : le jour, l'heure et le nombre de personnes (1 à 8) sont déjà choisis.
+- Une inscription vaut pour un seul créneau. Le client peut s'inscrire séparément pour un autre.
+- Un e-mail confirme l'inscription. Il précise que ce n'est pas une réservation, que le premier qui réserve obtient la table, et contient un lien de retrait.
+
+**Alerte**
+
+- Elle part quand une annulation (client ou équipe) ou une hausse de capacité fait repasser le créneau de « pas assez » à « assez de places » pour le groupe. Elle repart à chaque nouvelle occasion, jusqu'à l'heure du créneau.
+- Tous les inscrits dont le groupe tient dans les places libres sont prévenus en même temps. Aucune place n'est gardée : le premier qui réserve obtient la table, qu'il soit inscrit ou non.
+- Son lien ouvre `/reserver` avec le jour, l'heure et le nombre de personnes remplis. Le client saisit son nom, son e-mail et son téléphone, comme pour toute réservation. Si les places sont reprises, la page le dit et l'inscription reste valable.
+
+**Fin d'une inscription**
+
+- Le client se retire par son lien : l'ouvrir ne retire rien, seul un clic sur le bouton le fait.
+- Elle prend fin aussi quand il réserve ce créneau avec le même e-mail.
+- Les inscriptions dont la date est passée sont effacées à l'inscription suivante, quel que soit le client.
+
+**Limites**
+
+- Une inscription par e-mail et par créneau. Se réinscrire sur le même créneau met à jour le nombre de personnes.
+- 3 inscriptions en cours au plus par e-mail, et 10 inscriptions par heure par adresse IP.
+
+**Équipe**
+
+- Le service du jour montre le nombre d'inscriptions par créneau, sans noms ni actions.
+
+### Hors périmètre
+
+- SMS, et téléphone ou nom du client à l'inscription.
+- Inscription par l'équipe d'un client qui appelle.
+- Places gardées, priorité selon l'ordre d'inscription, réservation d'office.
+- Inscription à plusieurs créneaux à la fois.
+- Changement des libellés « Complet » et « Non réservable ».
+- Tâche planifiée.
+
+### Décisions
+
+- **Prévenir tous les inscrits concernés, sans garder de place** : aucune place n'est bloquée et aucun délai de réponse n'est à gérer. En contrepartie, l'ordre d'inscription ne donne pas de priorité.
+- **Inscription possible dès qu'il manque des places pour le groupe** : pour un groupe de 4, « 2 places » est un refus au même titre que « Complet ».
+- **Pas de liste d'attente sur un horaire à capacité 0** : l'équipe l'a fermé, l'attente serait vaine.
+- **Un seul créneau par inscription** : plus simple à comprendre.
+- **E-mail et nombre de personnes seulement** : l'alerte passe par e-mail et l'équipe ne rappelle pas.
+- **Alerte à chaque nouvelle occasion** : sinon, un client arrivé trop tard la première fois attendrait pour rien.
+- **Une hausse de capacité prévient aussi** : les places sont tout aussi réelles. Un seul réglage peut donc déclencher des alertes pour plusieurs dates.
+- **Arrêt à l'heure du créneau** : une alerte après l'heure n'a pas de sens. La règle de réservation, qui porte sur le jour, ne change pas.
+- **Retrait par un bouton à confirmer** : comme pour l'annulation, un antivirus de messagerie qui ouvre les liens ne doit rien déclencher.
+- **Limites contre les abus** : les mêmes seuils que pour les réservations.
+- **Un simple nombre pour l'équipe** : il montre la demande sans ajouter de travail.
+- **Inscriptions passées effacées à l'inscription suivante** : ces données ne servent plus, et cela évite une tâche planifiée. En contrepartie, des e-mails restent en base plus longtemps si personne ne s'inscrit.
+- **Libellés inchangés** : c'est un autre sujet. Un horaire à capacité 0 affiche donc « Complet » au client, sans lien « Me prévenir ».
+
+### Critères de réussite
+
+- [ ] Avec 8 couverts pris sur 10, un groupe de 4 peut s'inscrire ; un groupe de 2 peut réserver et ne voit pas « Me prévenir ».
+- [ ] L'inscription envoie un e-mail de confirmation avec un lien de retrait.
+- [ ] Une annulation qui libère assez de places envoie une alerte aux groupes qui tiennent, et à eux seuls.
+- [ ] Une hausse de capacité fait de même.
+- [ ] Une annulation sur un créneau qui avait déjà assez de places pour un groupe ne le prévient pas de nouveau.
+- [ ] Le lien de l'alerte ouvre `/reserver` avec le jour, l'heure et le nombre de personnes remplis.
+- [ ] Deux inscrits prévenus qui réservent en même temps ne font jamais dépasser la capacité.
+- [ ] Ouvrir le lien de retrait ne retire rien ; confirmer met fin aux alertes.
+- [ ] Après une réservation avec le même e-mail, le client ne reçoit plus d'alerte pour ce créneau.
+- [ ] Se réinscrire sur le même créneau met à jour le nombre de personnes, sans créer de doublon.
+- [ ] L'API refuse l'inscription sur un horaire à capacité 0, sur un créneau dont l'heure est passée, pour 0 ou 9 personnes, et au-delà des limites.
+- [ ] Une nouvelle inscription efface celles dont la date est passée.
+- [ ] Le service du jour montre le nombre d'inscriptions par créneau, sans donnée personnelle.
