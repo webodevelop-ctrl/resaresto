@@ -45,6 +45,7 @@ export function createRateLimiter({
   };
 }
 
+/** What createRateLimiter returns: take a use, or give the last one back. */
 export type RateLimiter = ReturnType<typeof createRateLimiter>;
 
 /**
