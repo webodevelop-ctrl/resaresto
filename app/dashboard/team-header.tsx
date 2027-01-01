@@ -10,6 +10,7 @@ import { LogoutButton } from "./logout-button";
 const PAGES = [
   { href: "/dashboard", label: "Service" },
   { href: "/dashboard/creneaux", label: "Créneaux" },
+  { href: "/dashboard/recherche", label: "Clients" },
 ];
 
 const ITEM_CLASSES =
