@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { withSession } from "@/lib/auth";
 import { createCancelToken, hashCancelToken } from "@/lib/cancel-token";
-import { PUBLIC_UPCOMING_MAX, RESTAURANT_PHONE } from "@/lib/booking";
+import { PUBLIC_UPCOMING_MAX } from "@/lib/booking";
 import { isDay } from "@/lib/dates";
+import { readLang, type Lang } from "@/lib/i18n";
 import type { sendCancellation, sendConfirmation } from "@/lib/mailer";
 import { getClientIp, type RateLimiter } from "@/lib/rate-limit";
 import type {
@@ -11,6 +12,7 @@ import type {
   updateReservationStatus,
 } from "@/lib/reservations";
 import { readSessionToken, SESSION_COOKIE } from "@/lib/session";
+import { API_TEXTS } from "@/lib/texts/api";
 import {
   parseReservationId,
   parseStatus,
@@ -33,20 +35,21 @@ type PatchDependencies = {
 };
 type ReservationContext = { params: Promise<{ id: string }> };
 
-function invalid(fields: FieldErrors): Response {
-  return Response.json({ error: "Saisie invalide.", fields }, { status: 400 });
+function invalid(fields: FieldErrors, lang: Lang): Response {
+  return Response.json(
+    { error: API_TEXTS[lang].invalid, fields },
+    { status: 400 },
+  );
 }
 
-function slotFull(seatsLeft: number): Response {
-  const error =
-    seatsLeft === 0
-      ? "Ce créneau est complet. Choisissez-en un autre."
-      : `Il ne reste que ${seatsLeft} ${seatsLeft === 1 ? "place" : "places"} sur ce créneau.`;
+function slotFull(seatsLeft: number, lang: Lang): Response {
+  const texts = API_TEXTS[lang];
+  const error = seatsLeft === 0 ? texts.slotFull : texts.seatsLeft(seatsLeft);
   return Response.json({ error, fields: { time: error } }, { status: 409 });
 }
 
-function tooManyUpcoming(): Response {
-  const error = `Cette adresse a déjà ${PUBLIC_UPCOMING_MAX} réservations à venir. Pour une autre table, appelez-nous au ${RESTAURANT_PHONE}.`;
+function tooManyUpcoming(lang: Lang): Response {
+  const error = API_TEXTS[lang].tooManyUpcoming;
   return Response.json({ error, fields: { email: error } }, { status: 409 });
 }
 
@@ -57,22 +60,24 @@ export function createPostHandler({
   sendConfirmation,
 }: PostDependencies) {
   return async function POST(request: NextRequest): Promise<Response> {
+    const lang = readLang(request);
     const session = readSessionToken(
       request.cookies.get(SESSION_COOKIE)?.value,
     );
     // Invalid JSON is handled like an empty body.
     const body: unknown = await request.json().catch(() => null);
-    const result = validateReservation(body, { isTeam: session !== null });
-    if (!result.ok) return invalid(result.errors);
+    const result = validateReservation(body, {
+      isTeam: session !== null,
+      lang,
+    });
+    if (!result.ok) return invalid(result.errors, lang);
 
     // Taken before booking, so that simultaneous requests cannot all pass, and
     // given back when nothing is booked: a full slot costs the customer nothing.
     const ip = session ? null : getClientIp(request);
     if (ip && !limiter.take(ip)) {
       return Response.json(
-        {
-          error: `Trop de réservations depuis votre connexion. Réessayez plus tard ou appelez-nous au ${RESTAURANT_PHONE}.`,
-        },
+        { error: API_TEXTS[lang].tooManyRequests },
         { status: 429 },
       );
     }
@@ -86,9 +91,13 @@ export function createPostHandler({
         token && hashCancelToken(token),
         session ? null : PUBLIC_UPCOMING_MAX,
       );
-      if (!reservation) return invalid({ time: "Ce créneau n'existe pas." });
-      if ("seatsLeft" in reservation) return slotFull(reservation.seatsLeft);
-      if ("tooManyUpcoming" in reservation) return tooManyUpcoming();
+      if (!reservation) {
+        return invalid({ time: API_TEXTS[lang].timeUnknown }, lang);
+      }
+      if ("seatsLeft" in reservation) {
+        return slotFull(reservation.seatsLeft, lang);
+      }
+      if ("tooManyUpcoming" in reservation) return tooManyUpcoming(lang);
       isBooked = true;
       if (token) sendConfirmation(reservation, token);
       return Response.json(reservation, { status: 201 });

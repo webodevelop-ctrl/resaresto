@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getSeatsLeft } from "@/lib/booking-rule";
+import { readLang } from "@/lib/i18n";
 import type { listReservations } from "@/lib/reservations";
 import type { listSlots } from "@/lib/slots";
 import { getDateError } from "../reservations/validation";
@@ -17,7 +18,7 @@ export function createGetHandler({
   return async function GET(request: NextRequest): Promise<Response> {
     const date = request.nextUrl.searchParams.get("date") ?? "";
     // The same days as for booking: a closed day has no seats to offer.
-    const error = getDateError(date);
+    const error = getDateError(date, readLang(request));
     if (error) return Response.json({ error }, { status: 400 });
 
     const [slots, reservations] = await Promise.all([

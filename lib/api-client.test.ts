@@ -62,6 +62,17 @@ describe("callApi", () => {
     });
   });
 
+  it("explains them in the language of the page", async () => {
+    mockFetch(async () => new Response("oops", { status: 500 }));
+    expect(await callApi("/x", { lang: "en" })).toMatchObject({
+      error: "Something went wrong. Please try again.",
+    });
+    mockFetch(async () => Promise.reject(new TypeError()));
+    expect(await callApi("/x", { lang: "en" })).toMatchObject({
+      error: "Unable to connect. Check your network and try again.",
+    });
+  });
+
   it("leads to /login when the session has expired", async () => {
     const replace = vi.fn();
     vi.stubGlobal("window", { location: { replace } });

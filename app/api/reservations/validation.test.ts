@@ -15,6 +15,7 @@ const valid = {
   note: "Près de la fenêtre",
 };
 const client = { isTeam: false };
+const english = { isTeam: false, lang: "en" } as const;
 const team = { isTeam: true };
 
 beforeEach(() => {
@@ -116,6 +117,103 @@ describe("validateReservation", () => {
     ["note", "a".repeat(501)],
   ])("rejects %s = %j", (field, value) => {
     expect(errorFields({ [field]: value })).toEqual([field]);
+  });
+});
+
+describe("the messages", () => {
+  const phone = "01 99 00 12 34";
+
+  it.each([
+    [
+      "date",
+      "2026-02-30",
+      "Choisissez une date valide.",
+      "Choose a valid date.",
+    ],
+    ["date", "2026-01-14", "Cette date est passée.", "This date has passed."],
+    [
+      "date",
+      "2026-03-17",
+      "Les réservations ouvrent 60 jours à l'avance.",
+      "Bookings open 60 days in advance.",
+    ],
+    [
+      "date",
+      "2026-01-18",
+      "Le restaurant est fermé le dimanche et le lundi.",
+      "The restaurant is closed on Sundays and Mondays.",
+    ],
+    ["time", "", "Choisissez un créneau.", "Choose a time."],
+    [
+      "partySize",
+      0,
+      "Indiquez le nombre de personnes.",
+      "Enter the number of guests.",
+    ],
+    [
+      "partySize",
+      9,
+      `Au-delà de 8 personnes, appelez-nous au ${phone}.`,
+      `For more than 8 guests, please call us on ${phone}.`,
+    ],
+    [
+      "name",
+      "",
+      "Saisissez un nom de 60 caractères au plus.",
+      "Enter a name of up to 60 characters.",
+    ],
+    [
+      "name",
+      "Voir evil.example",
+      "Saisissez un nom sur une ligne, sans adresse web.",
+      "Enter a name on one line, without a web address.",
+    ],
+    [
+      "email",
+      "",
+      "Saisissez une adresse e-mail valide.",
+      "Enter a valid email address.",
+    ],
+    [
+      "phone",
+      "",
+      "Saisissez un numéro de téléphone valide.",
+      "Enter a valid phone number.",
+    ],
+    [
+      "note",
+      "a".repeat(501),
+      "La note est limitée à 500 caractères.",
+      "Notes are limited to 500 characters.",
+    ],
+  ])(
+    "explains %s = %j in both languages",
+    (field, value, french, inEnglish) => {
+      const body = { ...valid, [field]: value };
+
+      expect(validateReservation(body, client)).toEqual({
+        ok: false,
+        errors: { [field]: french },
+      });
+      expect(validateReservation(body, english)).toEqual({
+        ok: false,
+        errors: { [field]: inEnglish },
+      });
+    },
+  );
+
+  it("keeps the limit of the team in French", () => {
+    expect(validateReservation({ ...valid, partySize: 1000 }, team)).toEqual({
+      ok: false,
+      errors: { partySize: "Le maximum est de 999 personnes." },
+    });
+  });
+
+  it("keeps the language out of the data", () => {
+    expect(validateReservation(valid, english)).toEqual({
+      ok: true,
+      data: valid,
+    });
   });
 });
 
