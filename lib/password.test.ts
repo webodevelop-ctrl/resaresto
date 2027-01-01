@@ -9,6 +9,12 @@ it("verifies only the right password", async () => {
   expect(await verifyPassword("autre-passe", hash)).toBe(false);
 });
 
+it("tells apart passwords that only differ by case", async () => {
+  const hash = await hashPassword("Mot-de-passe");
+
+  expect(await verifyPassword("mot-de-passe", hash)).toBe(false);
+});
+
 it("salts each hash", async () => {
   expect(await hashPassword("identique")).not.toBe(
     await hashPassword("identique"),
