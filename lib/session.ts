@@ -5,10 +5,14 @@ export const SESSION_DURATION_SECONDS = 12 * 60 * 60;
 
 export type Session = { userId: number };
 
+const SECRET_MIN_LENGTH = 32;
+
 function sign(payload: string): Buffer {
   const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("SESSION_SECRET must be set, with at least 32 characters");
+  if (!secret || secret.length < SECRET_MIN_LENGTH) {
+    throw new Error(
+      `SESSION_SECRET must be set, with at least ${SECRET_MIN_LENGTH} characters`,
+    );
   }
   return createHmac("sha256", secret).update(payload).digest();
 }
