@@ -10,7 +10,10 @@ import { cn } from "@/lib/utils";
 export type SlotReservation = Pick<
   Reservation,
   "id" | "name" | "partySize" | "phone" | "note" | "status"
->;
+> & {
+  /** A Date on the first render, then ISO text once refreshed by the API. */
+  createdAt: Date | string;
+};
 
 type RowActions = {
   onStatusChange: (id: number, status: ReservationStatus) => void;
