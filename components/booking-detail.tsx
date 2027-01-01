@@ -10,7 +10,9 @@ import {
   RESTAURANT_PHONE_HREF,
   RESTAURANT_STREET,
 } from "@/lib/booking";
+import type { Lang } from "@/lib/i18n";
 import type { NewReservation } from "@/lib/reservations";
+import { BOOKING_DETAIL_TEXTS } from "@/lib/texts/booking-detail";
 
 export const LINK_CLASSES =
   "underline underline-offset-4 focus-mark hover:no-underline";
@@ -31,22 +33,25 @@ export function PhoneLink() {
  * reservation on white. The children follow the details.
  */
 export function BookingDetail({
+  lang = "fr",
   title,
   titleRef,
   booking,
   children,
 }: {
+  lang?: Lang;
   title: string;
   titleRef?: Ref<HTMLHeadingElement>;
   booking: Pick<NewReservation, "date" | "time" | "partySize" | "name"> &
     Partial<NewReservation>;
   children: ReactNode;
 }) {
+  const texts = BOOKING_DETAIL_TEXTS[lang];
   const details = [
-    ["Nom", booking.name],
-    ["Téléphone", booking.phone],
-    ["E-mail", booking.email],
-    ["Note", booking.note],
+    [texts.name, booking.name],
+    [texts.phone, booking.phone],
+    [texts.email, booking.email],
+    [texts.note, booking.note],
   ].filter(([, value]) => value);
 
   return (
@@ -56,7 +61,7 @@ export function BookingDetail({
       <section className="relative isolate flex h-[55svh] min-h-80 flex-col justify-end overflow-hidden bg-black px-4 pt-24 pb-8 text-white md:h-[65svh] md:px-10 md:pb-10">
         <Image
           src="/photos/salle-banquette.jpg"
-          alt="La salle le soir : des tables dressées le long d'une banquette, sous une lumière chaude."
+          alt={texts.photo}
           fill
           preload
           sizes="(max-aspect-ratio: 3/2) 100vh, 100vw"
@@ -77,12 +82,14 @@ export function BookingDetail({
           <h2 className="text-[clamp(2.75rem,5.6vw,5.5rem)] display">
             <span className="block first-letter:uppercase">
               {/* The day number stays with its month. */}
-              {formatLongDay(booking.date).replace(/ (?=\S+$)/, "\u00a0")}
+              {formatLongDay(booking.date, lang).replace(/ (?=\S+$)/, "\u00a0")}
             </span>
-            <span className="block">à&nbsp;{formatTime(booking.time)}</span>
+            <span className="block">
+              {texts.at}&nbsp;{formatTime(booking.time, lang)}
+            </span>
           </h2>
           <p className="mt-6 text-xl md:text-2xl">
-            Une table pour {formatPartySize(booking.partySize)}.
+            {texts.tableFor} {formatPartySize(booking.partySize, lang)}.
           </p>
         </div>
         <div className="text-xl md:px-10">
@@ -96,7 +103,7 @@ export function BookingDetail({
               </div>
             ))}
             <div>
-              <dt className="font-bold">Adresse</dt>
+              <dt className="font-bold">{texts.address}</dt>
               <dd className="mt-1">
                 <a
                   href={RESTAURANT_MAP_HREF}
@@ -105,7 +112,7 @@ export function BookingDetail({
                   {RESTAURANT_STREET}
                   <br />
                   {RESTAURANT_CITY}
-                  <span className="sr-only"> (ouvrir le plan)</span>
+                  <span className="sr-only"> {texts.openMap}</span>
                 </a>
               </dd>
             </div>

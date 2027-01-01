@@ -100,16 +100,18 @@ export function formatDay(day: string, lang: Lang = "fr"): string {
   return dayLabels[lang].format(new Date(`${day}T00:00:00Z`));
 }
 
-const longDayLabel = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: "UTC",
+const LONG_DAY_OPTIONS: Intl.DateTimeFormatOptions = {
+  ...DAY_OPTIONS,
   weekday: "long",
-  day: "numeric",
-  month: "long",
-});
+};
+const longDayLabels: Record<Lang, Intl.DateTimeFormat> = {
+  fr: new Intl.DateTimeFormat("fr-FR", LONG_DAY_OPTIONS),
+  en: new Intl.DateTimeFormat("en-GB", LONG_DAY_OPTIONS),
+};
 
-/** "2026-01-15" becomes "jeudi 15 janvier". */
-export function formatLongDay(day: string): string {
-  return longDayLabel.format(new Date(`${day}T00:00:00Z`));
+/** "2026-01-15" becomes "jeudi 15 janvier", or "Thursday 15 January". */
+export function formatLongDay(day: string, lang: Lang = "fr"): string {
+  return longDayLabels[lang].format(new Date(`${day}T00:00:00Z`));
 }
 
 /** 1 becomes "1 personne", 2 becomes "2 personnes", or "2 guests". */

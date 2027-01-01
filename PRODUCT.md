@@ -36,7 +36,7 @@ Un bistrot de quartier parisien : des classiques français, des habitués, une a
 
 - Pages : `/`, `/reserver`, `/reservation/[token]`, `/login`, `/dashboard`, `/dashboard/creneaux`.
 - Next.js (App Router), TypeScript, Tailwind, shadcn/ui.
-- Interface et e-mails en français ; le site public existe aussi en anglais, sous `/en` (l'accueil pour l'instant).
+- Interface et e-mails en français ; le site public existe aussi en anglais, sous `/en`.
 - La carte est fixe, écrite dans le code : l'équipe ne la modifie pas depuis le site.
 - Termes : « créneau », « couverts », « service du jour » ; statuts « prévu », « arrivé », « absent », « annulé ».
 - Hors périmètre : paiement ou acompte, compte client, plan de salle, SMS, e-mails et espace équipe en anglais.

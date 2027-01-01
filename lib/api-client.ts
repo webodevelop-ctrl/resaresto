@@ -1,3 +1,5 @@
+import { LANG_HEADER, type Lang } from "./i18n";
+
 export type ApiFailure = {
   ok: false;
   error: string;
@@ -17,18 +19,27 @@ function failure(
   return { ok: false, error, fields };
 }
 
-/** Calls the API from a team page. An expired session leads to /login. */
+/**
+ * Calls the API from a page, which gives its language when it is not French.
+ * An expired session leads to /login.
+ */
 export async function callApi<T>(
   url: string,
-  { method = "GET", body }: { method?: string; body?: unknown } = {},
+  {
+    method = "GET",
+    body,
+    lang = "fr",
+  }: { method?: string; body?: unknown; lang?: Lang } = {},
 ): Promise<ApiResult<T>> {
+  const headers = {
+    ...(body !== undefined && { "Content-Type": "application/json" }),
+    ...(lang !== "fr" && { [LANG_HEADER]: lang }),
+  };
   try {
     const response = await fetch(url, {
       method,
-      ...(body !== undefined && {
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }),
+      ...(Object.keys(headers).length > 0 && { headers }),
+      ...(body !== undefined && { body: JSON.stringify(body) }),
       // A write is never cut short: it may already have been saved.
       ...(method === "GET" && { signal: AbortSignal.timeout(READ_TIMEOUT_MS) }),
     });

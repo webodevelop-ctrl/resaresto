@@ -42,6 +42,7 @@ describe("labels", () => {
 
   it("writes them in English", () => {
     expect(formatDay("2026-01-15", "en")).toBe("Thu 15 January");
+    expect(formatLongDay("2026-01-15", "en")).toBe("Thursday 15 January");
     expect(formatTime("12:30", "en")).toBe("12:30 pm");
     expect(formatTime("20:00", "en")).toBe("8:00 pm");
     expect(formatPartySize(1, "en")).toBe("1 guest");
