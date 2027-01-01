@@ -8,7 +8,7 @@ description: Règles visuelles du site Chez Lina (jetons, typographie, photos, m
 **Direction : « La table du soir ».** On voit la table, et on la réserve dessus. Des photos sombres et chaudes à fond perdu, des titres très grands et gras, une interface blanche, encre et bleue, des angles nets.
 
 - `DESIGN.md` décrit la direction et son pourquoi. Ce skill en donne les règles. Si une décision change, mets à jour les deux.
-- L'accueil sert de référence : `app/page.tsx`, `components/home/`, `app/globals.css`. Réutilise ses classes avant d'en écrire de nouvelles.
+- L'accueil sert de référence : `components/home/`, `app/globals.css`. Réutilise ses classes avant d'en écrire de nouvelles.
 - **Pages publiques** (`/`, `/reserver`, `/reservation/[token]`, `/privatiser`) : toutes les règles s'appliquent.
 - **Espace équipe** (`/login`, `/dashboard` et ses sous-pages) : mêmes couleurs et même police, mais les formes arrondies et les tailles de shadcn. Seuls les jetons, la police, les états de l'espace équipe et la vérification s'y appliquent.
 
@@ -32,7 +32,7 @@ Les valeurs vivent dans `app/globals.css`. Utilise la classe, jamais la valeur e
 
 ## 2. Typographie
 
-Mona Sans seule, chargée dans `app/layout.tsx`. Aucune seconde police.
+Mona Sans seule, chargée dans `components/root-document.tsx`. Aucune seconde police.
 
 L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approche -0.035em, largeur 100 % sur téléphone et 112 % dès 768px.
 
@@ -61,7 +61,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 - Texte sur photo : blanc, sur un voile noir uni (`bg-black/35`), jamais sur un dégradé.
 - Utilise `next/image` avec `fill`, `object-cover` et un `sizes` exact (`(min-width: 768px) 50vw, 100vw` pour une moitié). Seule la photo d'ouverture porte `preload`.
 - Règle `object-position` à chaque largeur : le sujet reste visible, sur téléphone aussi.
-- Le texte alternatif, en français, décrit ce qu'on voit. Il ne prétend pas que la photo montre Chez Lina.
+- Le texte alternatif, dans la langue de la page, décrit ce qu'on voit. Il ne prétend pas que la photo montre Chez Lina.
 - N'invente rien pour donner envie : ni avis, ni note, ni récompense.
 
 ## 4. Mise en page
@@ -83,13 +83,13 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 
 ## 5. Composants
 
-- **Action de réservation :** les mots exacts « Réserver une table », toujours à portée. Toute action de la page porte `data-booking` ; `SiteHeader` affiche la sienne quand aucune n'est à l'écran. Son lien est `BOOKING_HREF` (`lib/booking.ts`), qui active le champ Jour. Une zone bleue porte `data-on-blue` : le bouton du téléphone y devient blanc.
+- **Action de réservation :** les mots exacts « Réserver une table » (« Book a table » en anglais), toujours à portée. Toute action de la page porte `data-booking` ; `SiteHeader` affiche la sienne quand aucune n'est à l'écran. Son lien est `BOOKING_HREF` (`lib/booking.ts`), qui active le champ Jour. Une zone bleue porte `data-on-blue` : le bouton du téléphone y devient blanc.
 - **Boutons :** des blocs pleins, sans arrondi ni ombre. Fond bleu et texte blanc ; couleurs inversées sur fond bleu. 72px de haut dans l'en-tête et sur fond bleu, au moins 64px en bas du téléphone, avec `env(safe-area-inset-bottom)`.
 - **Barre de réservation** (`BookingBar`) : un bloc blanc opaque sur la photo.
   - Dès 1024px : jour, personnes, heure et bouton sur une ligne de 88px.
   - En dessous : jour, puis personnes et heure, puis bouton en pleine largeur. Champs de 64px, bouton de 60px.
-- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`app/reserver/booking-form.tsx`).
-- **En-tête :** « Chez Lina » à gauche, puis « La carte » et « Nous trouver », visibles aussi sur téléphone, sans menu caché.
+- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`app/(fr)/reserver/booking-form.tsx`).
+- **En-tête :** « Chez Lina » à gauche, puis « La carte » et « Nous trouver », visibles aussi sur téléphone, sans menu caché. Sur une page traduite, « EN » ou « FR » suit (`translatedPath`).
 - **`/privatiser` :** trois faits en colonnes, chacun sous un trait encre de 3px (seule page publique à l'employer) ; action « Appeler le… » sur fond bleu. Sans `data-booking` dans la page, passe `ctaFromStart` à `SiteHeader`.
 - **Plats :** une liste sans carte ni filet. Nom et détail à gauche, prix à droite sur la ligne du nom, 24px entre les plats, 32px dès 768px.
 - **Espace équipe :** les composants de `components/ui/`, sans changer leurs formes. Boutons d'au moins 44px, champs de 48px. Action de la page : `PAGE_ACTION_CLASSES`, collée en bas du téléphone. Formulaires : `FormDialog`. Créneaux : lignes dépliables (`SlotCard`), sans carte. Heures et titres en `display`, les heures à 112 % de largeur sur téléphone aussi.
@@ -122,7 +122,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 
 ## 7. Vérifier par une capture
 
-**Toute page modifiée se vérifie par une capture, en grand écran et sur téléphone, et les écarts sont corrigés.** Un changement dans un fichier partagé (`app/globals.css`, `app/layout.tsx`, `components/`) concerne toutes les pages qui l'utilisent.
+**Toute page modifiée se vérifie par une capture, en grand écran et sur téléphone, et les écarts sont corrigés.** Un changement dans un fichier partagé (`app/globals.css`, `components/root-document.tsx`, `components/`) concerne toutes les pages qui l'utilisent.
 
 1. Ouvre la page dans un navigateur (Playwright), sur `http://localhost:3000`. Réutilise le serveur s'il tourne déjà ; sinon, lance `npm run dev`, puis arrête-le à la fin.
 2. Capture en **1440 × 900** et en **390 × 844** : le premier écran, puis la page entière. Range les captures hors du dépôt.

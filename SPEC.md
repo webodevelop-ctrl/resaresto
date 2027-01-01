@@ -23,15 +23,23 @@ Les points marqués **[H]** sont des hypothèses, non confirmées. Elles sont re
 
 Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 
+### Langues
+
+- Le site public existe en français et en anglais. L'espace équipe et les e-mails restent en français.
+- Le français garde ses adresses ; l'anglais les reprend sous `/en` (`/en`, `/en/reserver`). Le visiteur choisit sa langue par le lien « EN » ou « FR » de l'en-tête ; le site ne la devine pas et ne la mémorise pas.
+- Page traduite à ce jour : l'accueil. Une adresse `/en/…` sans page anglaise renvoie vers la page française, avec ses paramètres.
+- Les textes vivent dans `lib/texts/`, un fichier par page, avec le français et l'anglais ; `site.ts` porte ceux de l'en-tête et du pied de page. Les plats sont traduits dans `lib/menu.ts`, à côté de leur prix.
+- Pour traduire une page : son fichier dans `lib/texts/`, un composant commun qui reçoit `lang`, une page sous `app/(fr)/` et une sous `app/(en)/en/`, et `translatedPath` sur `SiteHeader`. Modèle : `components/home/home-page.tsx`.
+
 ### Accueil
 
-- Une page très soignée, sur téléphone comme sur ordinateur, en français.
+- Une page très soignée, sur téléphone comme sur ordinateur, en français et en anglais.
 - Contenu : présentation, carte (fixe, écrite dans le code), horaires, adresse, téléphone, accès à la réservation.
 - Coordonnées fictives : 12 rue de l'Exemple, 75000 Paris, 01 99 00 12 34.
 - Une barre de réservation (jour, personnes, heure) sur la photo d'ouverture. Elle ouvre `/reserver?date=&partySize=&time=`. Elle propose 20h00 le premier jour ouvert ; une fois 20h00 passé, l'horaire suivant du jour, puis le jour ouvert suivant. Ce n'est qu'un choix par défaut. Au-delà de 8 personnes, une ligne sous la barre mène à `/privatiser`. « Réserver une table » reste ensuite accessible dans l'en-tête, ou en bas de l'écran sur téléphone.
 - Couleurs, typographie et mouvement : `DESIGN.md`. Photos : `public/photos/`. Carte : `lib/menu.ts`.
 - L'adresse ouvre un plan. Un lien partagé affiche la photo de la salle ; son adresse absolue vient de `SITE_URL`, à définir au moment du `build`.
-- Une adresse inconnue affiche une page 404 en français, avec la réservation et le téléphone (`app/not-found.tsx`).
+- Une adresse inconnue affiche une page 404 en français, avec la réservation et le téléphone (`app/global-not-found.tsx`).
 
 ## 3. Règles de réservation
 
@@ -91,7 +99,7 @@ Si le créneau s'est rempli entre-temps, le client voit un message clair, conser
 - API REST ; PostgreSQL avec `pg` et des migrations SQL.
 - E-mails par SMTP avec nodemailer (`lib/mailer.ts`, variables `SMTP_*`), envoyés après la réponse ; Mailpit en local. Sans `SMTP_HOST`, l'objet va dans le journal, avec le lien sauf en production ; jamais le nom ni l'adresse.
 - Tests : Vitest et Playwright. Intégration continue : GitHub Actions.
-- Code, API et base en anglais ; interface et e-mails en français.
+- Code, API et base en anglais ; interface en français, site public aussi en anglais ; e-mails en français.
 
 ### Données
 
@@ -170,7 +178,7 @@ Erreurs : `400` saisie invalide, `401` non connecté, `404` introuvable, `409` c
 
 ## 10. Hors périmètre
 
-Réglage de la capacité par date, plan de salle, plusieurs restaurants, compte client, modification d'une réservation par le client, paiement ou acompte, SMS, e-mail de rappel, version anglaise, modification de la carte par l'équipe, rôles, suppression de compte et réinitialisation du mot de passe en ligne.
+Réglage de la capacité par date, plan de salle, plusieurs restaurants, compte client, modification d'une réservation par le client, paiement ou acompte, SMS, e-mail de rappel, e-mails et espace équipe en anglais, modification de la carte par l'équipe, rôles, suppression de compte et réinitialisation du mot de passe en ligne.
 
 ## Liste d'attente
 

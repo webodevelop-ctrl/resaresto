@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "app-dashboard-page-tsx"
-primary_target: "app/dashboard/page.tsx"
-related_targets: ["app/login/page.tsx","app/dashboard/creneaux/page.tsx"]
+primary_target: "app/(fr)/dashboard/page.tsx"
+related_targets: ["app/(fr)/login/page.tsx","app/(fr)/dashboard/creneaux/page.tsx"]
 ---
 
 # Espace équipe (/login, /dashboard, /dashboard/creneaux)

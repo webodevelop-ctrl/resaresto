@@ -204,7 +204,7 @@ Le composant signature : un bloc blanc opaque posé sur la photo.
 - **Bouton :** le `Button` partagé, sans arrondi. 60px de haut, puis toute la hauteur de la barre dès 1024px. Focus : anneau blanc intérieur.
 
 ### Navigation
-« Chez Lina » à gauche, puis « La carte » et « Nous trouver » en graisse 500, visibles aussi sur téléphone, sans menu caché. Texte blanc sur la photo, encre sur fond blanc. Survol : soulignement. Focus : trait de 3px de la couleur du texte (`focus-mark`).
+« Chez Lina » à gauche, puis « La carte » et « Nous trouver » en graisse 500, visibles aussi sur téléphone, sans menu caché. Sur une page traduite, « EN » ou « FR » suit, dans le même style. Texte blanc sur la photo, encre sur fond blanc. Survol : soulignement. Focus : trait de 3px de la couleur du texte (`focus-mark`).
 
 ### Réserver (`/reserver`)
 En-tête blanc dès le départ. Dès 768px, le formulaire à gauche et une photo collée sous l'en-tête à droite ; sur téléphone, le formulaire seul.

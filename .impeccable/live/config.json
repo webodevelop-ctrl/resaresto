@@ -1,5 +1,5 @@
 {
-  "files": ["app/layout.tsx"],
+  "files": ["components/root-document.tsx"],
   "insertBefore": "</body>",
   "commentSyntax": "jsx",
   "cspChecked": true

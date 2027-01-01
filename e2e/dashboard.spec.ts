@@ -81,7 +81,10 @@ async function openDashboard(page: Page) {
     data: { email: "demo@example.com", password: "demo1234" },
   });
   const fake = await fakeApi(page);
+  // The page loads its data once interactive: an earlier click would be lost.
+  const interactive = page.waitForRequest("**/api/slots");
   await page.goto(`/dashboard?date=${date}&service=dinner`);
+  await interactive;
   return fake;
 }
 
