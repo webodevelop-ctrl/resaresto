@@ -61,6 +61,13 @@ describe("listReminderTargets", () => {
     expect(query.mock.calls[0][0]).toContain("r.email IS NOT NULL");
   });
 
+  it("keeps only the confirmed reservations: a cancelled one gets no reminder", async () => {
+    query.mockResolvedValue({ rows: [] });
+    await listReminderTargets("2026-01-16");
+
+    expect(query.mock.calls[0][0]).toContain("r.status = 'booked'");
+  });
+
   it("follows the order of the service", async () => {
     query.mockResolvedValue({ rows: [] });
     await listReminderTargets("2026-01-16");

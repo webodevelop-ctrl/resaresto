@@ -22,8 +22,9 @@ export function getReminderDay(day = today()): string {
 }
 
 /**
- * The reservations of a day that left an email address, in the order of the
- * service. Reservations taken by phone have none: they get no reminder.
+ * The confirmed reservations of a day that left an email address, in the
+ * order of the service. A cancelled one gets no reminder, nor one taken by
+ * phone, which has no address.
  */
 export async function listReminderTargets(
   date: string,
@@ -32,6 +33,7 @@ export async function listReminderTargets(
     `SELECT r.id, r.date, s.time, r.party_size AS "partySize", r.name, r.email
      FROM reservations r JOIN slots s ON s.id = r.slot_id
      WHERE r.date = $1 AND r.email IS NOT NULL
+       AND r.status = 'booked'
      ORDER BY s.time, r.id`,
     [date],
   );
