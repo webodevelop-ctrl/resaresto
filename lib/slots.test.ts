@@ -14,6 +14,7 @@ it("lists the slots", async () => {
   query.mockResolvedValue({ rows: [slot] });
 
   expect(await listSlots()).toEqual([slot]);
+  expect(query).toHaveBeenCalledWith(expect.stringContaining("ORDER BY time"));
 });
 
 it("updates one slot, with values sent as parameters", async () => {
