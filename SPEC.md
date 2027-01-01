@@ -27,11 +27,12 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 
 - Le site public existe en français et en anglais. L'espace équipe et les e-mails restent en français.
 - Le français garde ses adresses ; l'anglais les reprend sous `/en` (`/en`, `/en/reserver`). Le visiteur choisit sa langue par le lien « EN » ou « FR » de l'en-tête ; le site ne la devine pas et ne la mémorise pas.
-- Une page est traduite dès qu'elle existe sous `app/(en)/en/`. Une adresse `/en/…` sans page anglaise renvoie vers la page française, avec ses paramètres.
+- Une page est traduite dès qu'elle existe sous `app/(en)/en/`. Les pages client le sont toutes. `/en/login` et `/en/dashboard` renvoient vers la page française, avec leurs paramètres.
+- Une adresse inconnue sous `/en` affiche la page 404 en anglais. Son statut vient de `proxy.ts`, d'après la liste `FRENCH_FALLBACKS` (`lib/i18n.ts`) : **toute nouvelle page anglaise s'y ajoute**, sinon elle s'affiche avec un statut 404 et les moteurs de recherche l'ignorent.
 - Les textes vivent dans `lib/texts/`, un fichier par page, avec le français et l'anglais ; `site.ts` porte ceux de l'en-tête et du pied de page. Les plats sont traduits dans `lib/menu.ts`, à côté de leur prix.
 - Une page anglaise appelle l'API avec l'en-tête `X-Lang: en` (`callApi`, option `lang`), pour recevoir les messages d'erreur dans sa langue. Sans lui, l'API répond en français.
 - L'e-mail de confirmation ouvre la page française de la réservation ; le lien « EN » mène à la version anglaise.
-- Pour traduire une page : son fichier dans `lib/texts/`, un composant commun qui reçoit `lang`, une page sous `app/(fr)/` et une sous `app/(en)/en/`, et `translatedPath` sur `SiteHeader`. Modèle : `components/home/home-page.tsx`.
+- Pour traduire une page : son fichier dans `lib/texts/`, un composant commun qui reçoit `lang`, une page sous `app/(fr)/` et une sous `app/(en)/en/`, `translatedPath` sur `SiteHeader`, et son premier segment dans `FRENCH_FALLBACKS`. Modèle : `components/home/home-page.tsx`.
 
 ### Accueil
 
@@ -41,7 +42,7 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 - Une barre de réservation (jour, personnes, heure) sur la photo d'ouverture. Elle ouvre `/reserver?date=&partySize=&time=`. Elle propose 20h00 le premier jour ouvert ; une fois 20h00 passé, l'horaire suivant du jour, puis le jour ouvert suivant. Ce n'est qu'un choix par défaut. Au-delà de 8 personnes, une ligne sous la barre mène à `/privatiser`. « Réserver une table » reste ensuite accessible dans l'en-tête, ou en bas de l'écran sur téléphone.
 - Couleurs, typographie et mouvement : `DESIGN.md`. Photos : `public/photos/`. Carte : `lib/menu.ts`.
 - L'adresse ouvre un plan. Un lien partagé affiche la photo de la salle ; son adresse absolue vient de `SITE_URL`, à définir au moment du `build`.
-- Une adresse inconnue affiche une page 404 en français, avec la réservation et le téléphone (`app/global-not-found.tsx`).
+- Une adresse inconnue affiche une page 404, avec la réservation et le téléphone : en français (`app/global-not-found.tsx`), ou en anglais sous `/en` (`components/not-found-page.tsx` pour les deux).
 
 ## 3. Règles de réservation
 

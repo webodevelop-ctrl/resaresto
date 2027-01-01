@@ -209,7 +209,7 @@ Le composant signature : un bloc blanc opaque posé sur la photo.
 ### Réserver (`/reserver`)
 En-tête blanc dès le départ. Dès 768px, le formulaire à gauche et une photo collée sous l'en-tête à droite ; sur téléphone, le formulaire seul.
 - **Champs :** la forme de la barre (libellé gris en haut, valeur en graisse 600), avec un contour encre de 1px, car ils sont posés sur du blanc. 64px de haut.
-- **Heures :** quatre blocs par service, l'heure et les places restantes. Choisie : fond encre, texte blanc. Sans assez de places : opacité 50 %, non cliquable. Pendant le chargement : de même, sans le nombre de places.
+- **Heures :** quatre blocs par service, l'heure et les places restantes. Choisie : fond encre, texte blanc. Sans assez de places : opacité 50 %, non cliquable. Pendant le chargement : de même, sans le nombre de places. En anglais, « pm » n'apparaît qu'à partir de 1024px, faute de place ; en dessous, le titre « Lunch » ou « Dinner » suffit et les lecteurs d'écran le lisent toujours.
 - **Erreur :** contour et message rouges sous le champ, saisie conservée, focus sur le premier champ à corriger.
 - **Confirmation :** la photo d'ouverture et son voile en haut (55svh, 65svh dès 768px), « C'est réservé. » dessus ; le détail sur fond blanc dessous. L'action bleue n'y apparaît pas, pour ne pas laisser croire que la réservation reste à faire : un lien « Réserver une autre table » la remplace.
 
