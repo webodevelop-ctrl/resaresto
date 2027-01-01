@@ -27,6 +27,8 @@ export type Reservation = NewReservation & {
   id: number;
   status: ReservationStatus;
   createdAt: Date;
+  /** The language the customer booked in. Missing in a reservation built by hand. */
+  language?: "fr" | "en";
 };
 
 // The statuses from which each one can be reached. A cancellation is final:
@@ -43,7 +45,8 @@ const NOT_BEFORE_THE_DAY: ReservationStatus[] = ["arrived", "no_show"];
 
 // "r" is the reservation and "s" its slot.
 const COLUMNS = `r.id, r.date, s.time, r.party_size AS "partySize", r.name,
-  r.email, r.phone, r.note, r.status, r.created_at AS "createdAt"`;
+  r.email, r.phone, r.note, r.status, r.created_at AS "createdAt",
+  r.language`;
 
 /** The slot cannot take the party: it has only this many seats left. */
 export type SlotFull = { seatsLeft: number };
