@@ -88,7 +88,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 - **Barre de réservation** (`BookingBar`) : un bloc blanc opaque sur la photo.
   - Dès 1024px : jour, personnes, heure et bouton sur une ligne de 88px.
   - En dessous : jour, puis personnes et heure, puis bouton en pleine largeur. Champs de 64px, bouton de 60px.
-- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`app/(fr)/reserver/booking-form.tsx`).
+- **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`components/reserver/booking-form.tsx`).
 - **En-tête :** « Chez Lina » à gauche, puis « La carte » et « Nous trouver », visibles aussi sur téléphone, sans menu caché. Sur une page traduite, « EN » ou « FR » suit (`translatedPath`).
 - **`/privatiser` :** trois faits en colonnes, chacun sous un trait encre de 3px (seule page publique à l'employer) ; action « Appeler le… » sur fond bleu. Sans `data-booking` dans la page, passe `ctaFromStart` à `SiteHeader`.
 - **Plats :** une liste sans carte ni filet. Nom et détail à gauche, prix à droite sur la ligne du nom, 24px entre les plats, 32px dès 768px.
