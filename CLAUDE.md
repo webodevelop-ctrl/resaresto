@@ -6,7 +6,7 @@ Le site de Chez Lina, un restaurant, avec la réservation en ligne. Le produit e
 
 Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un seul pool, dans `lib/db.ts`, lu sur `DATABASE_URL`), e-mails par SMTP avec `nodemailer`, Vitest, Playwright.
 
-## Commandes (créées avec le squelette)
+## Commandes
 
 - `npm run dev` : le site, sur le port 3000
 - `npm run test` : les tests unitaires (Vitest)
@@ -24,6 +24,5 @@ Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un 
 
 ## Pièges
 
-- Le dossier n'est pas vide : écris le squelette toi-même, sans `create-next-app`. Prettier en fait partie.
 - Un seul fuseau, Europe/Paris. Une réservation porte un jour (`AAAA-MM-JJ`) et un créneau (`20:00`), jamais un instant : aucune conversion d'heure. Lis les colonnes `date` de PostgreSQL en texte (`AAAA-MM-JJ`), jamais en objet `Date`.
 - Les secrets vivent dans `.env`, écrit à la main : ne le lis pas, ne l'écris pas. `.env.example`, sans secret, est versionné.
