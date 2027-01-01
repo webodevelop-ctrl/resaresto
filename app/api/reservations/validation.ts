@@ -1,14 +1,12 @@
-import {
-  BOOKING_WINDOW_DAYS,
-  PUBLIC_PARTY_MAX,
-  RESTAURANT_PHONE,
-} from "@/lib/booking";
+import { BOOKING_WINDOW_DAYS, PUBLIC_PARTY_MAX } from "@/lib/booking";
 import { addDays, isDay, isOpenDay, today } from "@/lib/dates";
+import type { Lang } from "@/lib/i18n";
 import {
   RESERVATION_STATUSES,
   type NewReservation,
   type ReservationStatus,
 } from "@/lib/reservations";
+import { API_TEXTS } from "@/lib/texts/api";
 import { parseEmail, parseText, toFields } from "@/lib/validation";
 
 const TEAM_PARTY_MAX = 999;
@@ -21,30 +19,36 @@ export type ValidationResult =
   { ok: true; data: NewReservation } | { ok: false; errors: FieldErrors };
 
 /** Returns null for a day that can be booked. */
-export function getDateError(date: unknown): string | null {
-  if (!isDay(date)) return "Choisissez une date valide.";
+export function getDateError(date: unknown, lang: Lang = "fr"): string | null {
+  const texts = API_TEXTS[lang];
+  if (!isDay(date)) return texts.dateInvalid;
   const firstDay = today();
-  if (date < firstDay) return "Cette date est passée.";
+  if (date < firstDay) return texts.datePast;
   if (date > addDays(firstDay, BOOKING_WINDOW_DAYS)) {
-    return `Les réservations ouvrent ${BOOKING_WINDOW_DAYS} jours à l'avance.`;
+    return texts.dateTooFar;
   }
   if (!isOpenDay(date)) {
-    return "Le restaurant est fermé le dimanche et le lundi.";
+    return texts.dateClosed;
   }
   return null;
 }
 
-function getPartySizeError(partySize: unknown, isTeam: boolean): string | null {
+function getPartySizeError(
+  partySize: unknown,
+  isTeam: boolean,
+  lang: Lang,
+): string | null {
   if (
     typeof partySize !== "number" ||
     !Number.isInteger(partySize) ||
     partySize < 1
   ) {
-    return "Indiquez le nombre de personnes.";
+    return API_TEXTS[lang].partySizeInvalid;
   }
   if (!isTeam && partySize > PUBLIC_PARTY_MAX) {
-    return `Au-delà de ${PUBLIC_PARTY_MAX} personnes, appelez-nous au ${RESTAURANT_PHONE}.`;
+    return API_TEXTS[lang].partySizeTooLarge;
   }
+  // Only the team gets here: its messages stay in French.
   if (partySize > TEAM_PARTY_MAX) {
     return `Le maximum est de ${TEAM_PARTY_MAX} personnes.`;
   }
@@ -65,12 +69,12 @@ const LINE_BREAK_OR_CONTROL = /[\p{Cc}\u2028\u2029]/u;
 const WEB_ADDRESS =
   /:\/\/|[\p{L}\p{N}-]{2,}\.\p{L}{2,}|[\p{L}\p{N}]\.\p{L}{2,}\//u;
 
-function getNameError(name: string | null): string | null {
+function getNameError(name: string | null, lang: Lang): string | null {
   if (!name) {
-    return `Saisissez un nom de ${NAME_MAX_LENGTH} caractères au plus.`;
+    return API_TEXTS[lang].nameInvalid(NAME_MAX_LENGTH);
   }
   if (LINE_BREAK_OR_CONTROL.test(name) || WEB_ADDRESS.test(name)) {
-    return "Saisissez un nom sur une ligne, sans adresse web.";
+    return API_TEXTS[lang].nameNotPlain;
   }
   return null;
 }
@@ -86,36 +90,37 @@ function isBlank(value: unknown): boolean {
 /** The team may exceed 8 people and leave the email out. */
 export function validateReservation(
   body: unknown,
-  { isTeam }: { isTeam: boolean },
+  { isTeam, lang = "fr" }: { isTeam: boolean; lang?: Lang },
 ): ValidationResult {
+  const texts = API_TEXTS[lang];
   const fields = toFields(body);
   const errors: FieldErrors = {};
 
-  const dateError = getDateError(fields.date);
+  const dateError = getDateError(fields.date, lang);
   if (dateError) errors.date = dateError;
 
   // Whether the slot exists is checked when inserting.
   const time = parseText(fields.time, 5);
-  if (!time) errors.time = "Choisissez un créneau.";
+  if (!time) errors.time = texts.timeMissing;
 
-  const partySizeError = getPartySizeError(fields.partySize, isTeam);
+  const partySizeError = getPartySizeError(fields.partySize, isTeam, lang);
   if (partySizeError) errors.partySize = partySizeError;
 
   const name = parseText(fields.name, NAME_MAX_LENGTH);
-  const nameError = getNameError(name);
+  const nameError = getNameError(name, lang);
   if (nameError) errors.name = nameError;
 
   const email = parseEmail(fields.email);
   if (!email && !(isTeam && isBlank(fields.email))) {
-    errors.email = "Saisissez une adresse e-mail valide.";
+    errors.email = texts.emailInvalid;
   }
 
   const phone = parsePhone(fields.phone);
-  if (!phone) errors.phone = "Saisissez un numéro de téléphone valide.";
+  if (!phone) errors.phone = texts.phoneInvalid;
 
   const note = parseText(fields.note, NOTE_MAX_LENGTH);
   if (!note && !isBlank(fields.note)) {
-    errors.note = `La note est limitée à ${NOTE_MAX_LENGTH} caractères.`;
+    errors.note = texts.noteTooLong(NOTE_MAX_LENGTH);
   }
 
   if (Object.keys(errors).length > 0 || !time || !name || !phone) {

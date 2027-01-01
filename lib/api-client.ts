@@ -1,4 +1,5 @@
 import { LANG_HEADER, type Lang } from "./i18n";
+import { API_TEXTS } from "./texts/api";
 
 export type ApiFailure = {
   ok: false;
@@ -45,15 +46,16 @@ export async function callApi<T>(
     });
     if (response.status === 401) {
       window.location.replace("/login");
+      // Only the team has a session: this message stays in French.
       return failure("Votre session a expiré. Reconnectez-vous.");
     }
     const payload = await response.json().catch(() => null);
     if (response.ok) return { ok: true, data: payload as T };
     return failure(
-      payload?.error ?? "Une erreur est survenue. Réessayez.",
+      payload?.error ?? API_TEXTS[lang].unknownError,
       payload?.fields,
     );
   } catch {
-    return failure("Connexion impossible. Vérifiez le réseau et réessayez.");
+    return failure(API_TEXTS[lang].noConnection);
   }
 }

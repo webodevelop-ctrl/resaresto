@@ -68,20 +68,32 @@ function request(
   path: string,
   {
     connected,
+    headers: extraHeaders,
     ...init
-  }: { connected: boolean; method?: string; body?: string },
+  }: {
+    connected: boolean;
+    method?: string;
+    body?: string;
+    headers?: Record<string, string>;
+  },
 ) {
-  const headers: HeadersInit = connected
-    ? { cookie: `${SESSION_COOKIE}=${createSessionToken(1)}` }
-    : {};
+  const headers: HeadersInit = {
+    ...extraHeaders,
+    ...(connected && { cookie: `${SESSION_COOKIE}=${createSessionToken(1)}` }),
+  };
   return new NextRequest(`${url}${path}`, { ...init, headers });
 }
 
 describe("POST", () => {
-  function post(body: object | string, connected = false) {
+  function post(
+    body: object | string,
+    connected = false,
+    headers?: Record<string, string>,
+  ) {
     return POST(
       request("", {
         connected,
+        headers,
         method: "POST",
         body: typeof body === "string" ? body : JSON.stringify(body),
       }),
@@ -165,6 +177,113 @@ describe("POST", () => {
     expect(response.status).toBe(400);
     expect(confirmDouble).not.toHaveBeenCalled();
     expect(await response.json()).toHaveProperty("fields.time");
+  });
+
+  describe("in the language of the page", () => {
+    const english = { "X-Lang": "en" };
+    // The browser's language, which the site does not follow.
+    const englishBrowser = { "Accept-Language": "en-US" };
+
+    it.each([
+      [
+        { seatsLeft: 0 },
+        "time",
+        "Ce créneau est complet. Choisissez-en un autre.",
+        "This time is fully booked. Choose another one.",
+      ],
+      [
+        { seatsLeft: 1 },
+        "time",
+        "Il ne reste que 1 place sur ce créneau.",
+        "Only 1 seat left at this time.",
+      ],
+      [
+        { seatsLeft: 3 },
+        "time",
+        "Il ne reste que 3 places sur ce créneau.",
+        "Only 3 seats left at this time.",
+      ],
+      [
+        { tooManyUpcoming: true } as const,
+        "email",
+        "Cette adresse a déjà 3 réservations à venir. Pour une autre table, appelez-nous au 01 99 00 12 34.",
+        "This email address already has 3 upcoming bookings. To book another table, please call us on 01 99 00 12 34.",
+      ],
+    ])("explains %j", async (result, field, french, inEnglish) => {
+      insertDouble.mockResolvedValue(result);
+
+      for (const [headers, error] of [
+        [{}, french],
+        [englishBrowser, french],
+        [english, inEnglish],
+      ] as const) {
+        const response = await post(input, false, headers);
+        expect(response.status).toBe(409);
+        expect(await response.json()).toEqual({
+          error,
+          fields: { [field]: error },
+        });
+      }
+    });
+
+    it("explains an unknown slot", async () => {
+      insertDouble.mockResolvedValue(null);
+
+      expect(await (await post(input, false, englishBrowser)).json()).toEqual({
+        error: "Saisie invalide.",
+        fields: { time: "Ce créneau n'existe pas." },
+      });
+      expect(await (await post(input, false, english)).json()).toEqual({
+        error: "Please check your details.",
+        fields: { time: "This time isn't available. Choose another one." },
+      });
+    });
+
+    it("explains invalid fields", async () => {
+      const body = { ...input, name: "" };
+
+      expect(await (await post(body, false, englishBrowser)).json()).toEqual({
+        error: "Saisie invalide.",
+        fields: { name: "Saisissez un nom de 60 caractères au plus." },
+      });
+      expect(await (await post(body, false, english)).json()).toEqual({
+        error: "Please check your details.",
+        fields: { name: "Enter a name of up to 60 characters." },
+      });
+    });
+
+    it("explains the limit of the address", async () => {
+      insertDouble.mockResolvedValue(reservation);
+      await post(input);
+      await post(input);
+
+      expect(await (await post(input, false, englishBrowser)).json()).toEqual({
+        error:
+          "Trop de réservations depuis votre connexion. Réessayez plus tard ou appelez-nous au 01 99 00 12 34.",
+      });
+      const response = await post(input, false, english);
+      expect(response.status).toBe(429);
+      expect(await response.json()).toEqual({
+        error:
+          "Too many bookings from your connection. Try again later or call us on 01 99 00 12 34.",
+      });
+    });
+
+    it("books the same, without passing the language on", async () => {
+      insertDouble.mockResolvedValue(reservation);
+
+      const response = await post(input, false, english);
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual(reservationJson);
+      const token = confirmDouble.mock.calls[0][1];
+      expect(confirmDouble).toHaveBeenCalledExactlyOnceWith(reservation, token);
+      expect(insertDouble).toHaveBeenCalledExactlyOnceWith(
+        input,
+        hashCancelToken(token),
+        3,
+      );
+    });
   });
 });
 

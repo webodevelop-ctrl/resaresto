@@ -39,8 +39,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const call = (handler: typeof GET, value = token) =>
-  handler(new Request("http://localhost:3000"), {
+const call = (
+  handler: typeof GET,
+  value = token,
+  headers: Record<string, string> = {},
+) =>
+  handler(new Request("http://localhost:3000", { headers }), {
     params: Promise.resolve({ token: value }),
   });
 
@@ -100,4 +104,37 @@ it("does not look for a malformed token", async () => {
   expect((await call(DELETE, "abc")).status).toBe(404);
   expect(findDouble).not.toHaveBeenCalled();
   expect(cancelDouble).not.toHaveBeenCalled();
+});
+
+it.each([
+  [
+    "in French by default",
+    {},
+    "Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou appelez-nous au 01 99 00 12 34.",
+    "Cette réservation ne peut plus être annulée en ligne. Appelez-nous au 01 99 00 12 34.",
+  ],
+  [
+    "in French to an English browser",
+    { "Accept-Language": "en-US" },
+    "Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou appelez-nous au 01 99 00 12 34.",
+    "Cette réservation ne peut plus être annulée en ligne. Appelez-nous au 01 99 00 12 34.",
+  ],
+  [
+    "in English to an English page",
+    { "X-Lang": "en" },
+    "This link doesn't match any booking. Check that it is complete, or call us on 01 99 00 12 34.",
+    "This booking can no longer be cancelled online. Please call us on 01 99 00 12 34.",
+  ],
+])("explains errors %s", async (_label, headers, unknown, tooLate) => {
+  findDouble.mockResolvedValue(null);
+  cancelDouble.mockResolvedValueOnce("not_found");
+  cancelDouble.mockResolvedValueOnce("conflict");
+  const read = async (handler: typeof GET, value?: string) =>
+    (await call(handler, value, headers)).json();
+
+  expect(await read(GET, "abc")).toEqual({ error: unknown });
+  expect(await read(GET)).toEqual({ error: unknown });
+  expect(await read(DELETE, "abc")).toEqual({ error: unknown });
+  expect(await read(DELETE)).toEqual({ error: unknown });
+  expect(await read(DELETE)).toEqual({ error: tooLate });
 });

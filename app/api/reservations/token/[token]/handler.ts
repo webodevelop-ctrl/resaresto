@@ -1,5 +1,5 @@
-import { RESTAURANT_PHONE } from "@/lib/booking";
 import { hashCancelToken, isCancelToken } from "@/lib/cancel-token";
+import { readLang } from "@/lib/i18n";
 import type { sendCancellation } from "@/lib/mailer";
 import {
   isCancellable,
@@ -7,6 +7,7 @@ import {
   type findReservationByToken,
   type Reservation,
 } from "@/lib/reservations";
+import { API_TEXTS } from "@/lib/texts/api";
 
 type TokenContext = { params: Promise<{ token: string }> };
 type GetDependencies = {
@@ -37,11 +38,9 @@ function toLinked(reservation: Reservation): LinkedReservation {
   };
 }
 
-function notFound(): Response {
+function notFound(request: Request): Response {
   return Response.json(
-    {
-      error: `Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou appelez-nous au ${RESTAURANT_PHONE}.`,
-    },
+    { error: API_TEXTS[readLang(request)].linkUnknown },
     { status: 404 },
   );
 }
@@ -49,13 +48,15 @@ function notFound(): Response {
 /** Reading never cancels: mail scanners open links. */
 export function createGetHandler({ findReservationByToken }: GetDependencies) {
   return async function GET(
-    _request: Request,
+    request: Request,
     { params }: TokenContext,
   ): Promise<Response> {
     const { token } = await params;
-    if (!isCancelToken(token)) return notFound();
+    if (!isCancelToken(token)) return notFound(request);
     const reservation = await findReservationByToken(hashCancelToken(token));
-    return reservation ? Response.json(toLinked(reservation)) : notFound();
+    return reservation
+      ? Response.json(toLinked(reservation))
+      : notFound(request);
   };
 }
 
@@ -64,18 +65,16 @@ export function createDeleteHandler({
   sendCancellation,
 }: DeleteDependencies) {
   return async function DELETE(
-    _request: Request,
+    request: Request,
     { params }: TokenContext,
   ): Promise<Response> {
     const { token } = await params;
-    if (!isCancelToken(token)) return notFound();
+    if (!isCancelToken(token)) return notFound(request);
     const result = await cancelReservationByToken(hashCancelToken(token));
-    if (result === "not_found") return notFound();
+    if (result === "not_found") return notFound(request);
     if (result === "conflict") {
       return Response.json(
-        {
-          error: `Cette réservation ne peut plus être annulée en ligne. Appelez-nous au ${RESTAURANT_PHONE}.`,
-        },
+        { error: API_TEXTS[readLang(request)].notCancellable },
         { status: 409 },
       );
     }
