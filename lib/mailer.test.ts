@@ -47,6 +47,12 @@ it("announces a cancellation", async () => {
   expect(message.text).toContain("https://chezlina.example/reserver");
 });
 
+it("escapes the name in the cancellation too", async () => {
+  await sendCancellation(booking);
+
+  expect(sendMail.mock.calls[0][0].html).toContain("Camille &lt;b&gt;");
+});
+
 it("sends nothing without an address", async () => {
   await sendConfirmation({ ...booking, email: null }, "secret");
   await sendCancellation({ ...booking, email: null });
