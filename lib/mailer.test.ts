@@ -45,9 +45,9 @@ it("confirms with the link of the reservation", async () => {
 it("announces a cancellation", async () => {
   await sendCancellation(booking);
 
-  expect(sendMail.mock.calls[0][0].subject).toBe(
-    "[Chez Lina] Votre réservation est annulée",
-  );
+  const message = sendMail.mock.calls[0][0];
+  expect(message.subject).toBe("[Chez Lina] Votre réservation est annulée");
+  expect(message.text).toContain("https://chezlina.example/reserver");
 });
 
 it("sends nothing without an address", async () => {
