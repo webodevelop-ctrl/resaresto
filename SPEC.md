@@ -15,6 +15,7 @@ Les points marqués **[H]** sont des hypothèses, non confirmées. Elles sont re
 |---|---|---|
 | `/` | Public | Accueil |
 | `/reserver` | Public | Réserver |
+| `/privatiser` | Public | Privatiser le restaurant : présentation et appel téléphonique |
 | `/reservation/[token]` | Public, par lien | Voir sa réservation et l'annuler |
 | `/login` | Public | Connexion de l'équipe |
 | `/dashboard` | Équipe | Service du jour, autres dates, ajout d'un collègue |
@@ -27,7 +28,7 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 - Une page très soignée, sur téléphone comme sur ordinateur, en français.
 - Contenu : présentation, carte (fixe, écrite dans le code), horaires, adresse, téléphone, accès à la réservation.
 - Coordonnées fictives : 12 rue de l'Exemple, 75000 Paris, 01 99 00 12 34.
-- Une barre de réservation (jour, personnes, heure) sur la photo d'ouverture. Elle ouvre `/reserver?date=&partySize=&time=`. Elle propose 20h00 le premier jour ouvert ; une fois 20h00 passé, l'horaire suivant du jour, puis le jour ouvert suivant. Ce n'est qu'un choix par défaut. Au-delà de 8 personnes, une ligne sous la barre invite à appeler. « Réserver une table » reste ensuite accessible dans l'en-tête, ou en bas de l'écran sur téléphone.
+- Une barre de réservation (jour, personnes, heure) sur la photo d'ouverture. Elle ouvre `/reserver?date=&partySize=&time=`. Elle propose 20h00 le premier jour ouvert ; une fois 20h00 passé, l'horaire suivant du jour, puis le jour ouvert suivant. Ce n'est qu'un choix par défaut. Au-delà de 8 personnes, une ligne sous la barre mène à `/privatiser`. « Réserver une table » reste ensuite accessible dans l'en-tête, ou en bas de l'écran sur téléphone.
 - Couleurs, typographie et mouvement : `DESIGN.md`. Photos : `public/photos/`. Carte : `lib/menu.ts`.
 - L'adresse ouvre un plan. Un lien partagé affiche la photo de la salle ; son adresse absolue vient de `SITE_URL`, à définir au moment du `build`.
 - Une adresse inconnue affiche une page 404 en français, avec la réservation et le téléphone (`app/not-found.tsx`).

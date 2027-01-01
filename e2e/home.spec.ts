@@ -53,6 +53,18 @@ test("le dernier bouton ramène au premier champ de la barre", async ({
   await expect(day).toBeInViewport();
 });
 
+test("au-delà de 8 personnes, un lien mène à la page Privatiser", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByText("Plus de 8 personnes")).toBeInViewport();
+  await page.getByRole("link", { name: "Privatisez le restaurant" }).click();
+  await expect(page).toHaveURL("/privatiser");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privatiser le restaurant" }),
+  ).toBeVisible();
+});
+
 test("une adresse inconnue affiche une page d'erreur en français", async ({
   page,
 }) => {

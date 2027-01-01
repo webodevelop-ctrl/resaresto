@@ -200,7 +200,7 @@ Le composant signature : un bloc blanc opaque posé sur la photo.
 - **Forme :** une ligne dès 1024px (jour, personnes, heure, bouton), dans le même ordre au clavier. En dessous, le jour occupe la première ligne, puis personnes et heure, puis le bouton sur toute la largeur.
 - **Champs :** des `select` natifs. Libellé gris en haut, valeur en graisse 600 dessous, chevron à droite. 64px de haut, puis 88px dès 1024px.
 - **États :** survol gris très clair ; focus par un trait bleu de 3px à l'intérieur, à la souris aussi : les boutons « Réserver une table » de la page mènent au champ Jour et l'activent.
-- **Sous la barre :** « Plus de 8 personnes ? Appelez le… », en blanc sur la photo, avec un lien de 44px de haut.
+- **Sous la barre :** « Plus de 8 personnes ? Privatisez le restaurant » (vers `/privatiser`), en blanc sur la photo, avec un lien de 44px de haut.
 - **Bouton :** le `Button` partagé, sans arrondi. 60px de haut, puis toute la hauteur de la barre dès 1024px. Focus : anneau blanc intérieur.
 
 ### Navigation
@@ -218,6 +218,11 @@ La même composition que la confirmation (`BookingDetail`) : « Votre table. »,
 - **Annuler :** bouton blanc à contour encre, 64px, puis confirmation sur place : « Oui, annuler » (fond encre) et « Non, garder ». Jamais bleu, jamais rouge.
 - **Annulée :** « Réserver une table » en bleu revient.
 - **Chargement, erreur :** en-tête blanc, une phrase en gris texte ; en cas d'erreur, un titre, la raison et « Réessayer » (fond encre).
+
+### Privatiser (`/privatiser`)
+En-tête blanc dès le départ. Le titre, puis la photo de la salle à fond perdu (36/19 ; 4/5 sur téléphone), trois faits et une section bleue.
+- **Faits :** trois colonnes dès 768px, chacune sous un trait encre de 3px, avec un numéro en gris texte. C'est la seule page publique qui emploie ce trait.
+- **Action :** « Appeler le… », blanc sur bleu. « Réserver une table » reste affiché en permanence (`ctaFromStart` de `SiteHeader`), car la page n'a pas d'action `data-booking`.
 
 ### Page introuvable
 La photo d'ouverture et son voile, « Chez Lina » en haut, le titre et les actions en bas : « Réserver une table » en bleu, « Retour à l'accueil » souligné, le téléphone dans la phrase.

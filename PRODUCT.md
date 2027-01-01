@@ -29,7 +29,7 @@ Un bistrot de quartier parisien : des classiques français, des habitués, une a
 
 - Un seul restaurant, ouvert du mardi au samedi, midi et soir, avec 8 créneaux d'arrivée.
 - La réservation est confirmée aussitôt, à l'écran et par e-mail. L'e-mail contient le lien d'annulation.
-- Au-delà de 8 personnes, le client est invité à appeler.
+- Au-delà de 8 personnes, le client est invité à appeler ; l'accueil le mène à `/privatiser`, qui donne le numéro.
 - Pendant le service, l'équipe garde `/dashboard` ouvert ; plusieurs écrans peuvent l'être en même temps.
 
 ## Capabilities and Constraints

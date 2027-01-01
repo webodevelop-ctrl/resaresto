@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { connection } from "next/server";
 import { BookingBar } from "@/components/home/booking-bar";
 import { SiteFooter } from "@/components/home/site-footer";
@@ -126,12 +127,12 @@ export default async function HomePage() {
             <BookingBar days={days} suggestion={suggestBooking(days)} />
             <p className="flex min-h-12 flex-wrap items-center gap-x-1.5 md:min-h-14">
               Plus de {PUBLIC_PARTY_MAX} personnes&nbsp;?
-              <a
-                href={RESTAURANT_PHONE_HREF}
+              <Link
+                href="/privatiser"
                 className="inline-flex min-h-11 items-center underline underline-offset-4 focus-mark hover:no-underline"
               >
-                Appelez le {RESTAURANT_PHONE}
-              </a>
+                Privatisez le restaurant
+              </Link>
             </p>
           </div>
         </section>
