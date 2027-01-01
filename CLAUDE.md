@@ -25,4 +25,5 @@ Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un 
 ## Pièges
 
 - Un seul fuseau, Europe/Paris. Une réservation porte un jour (`AAAA-MM-JJ`) et un créneau (`20:00`), jamais un instant : aucune conversion d'heure. Lis les colonnes `date` de PostgreSQL en texte (`AAAA-MM-JJ`), jamais en objet `Date`.
+- Un instant (`createdAt`, par exemple) s'affiche à l'heure de Paris : passe toujours `timeZone: "Europe/Paris"` à `Intl.DateTimeFormat`. Sans lui, le test passe sur un Mac à l'heure de Paris et échoue en CI, qui tourne en UTC. Pour vérifier : `TZ=UTC npm run test`.
 - Les secrets vivent dans `.env`, écrit à la main : ne le lis pas, ne l'écris pas. `.env.example`, sans secret, est versionné.

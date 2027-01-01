@@ -16,6 +16,7 @@ type FakeReservation = {
   email: string | null;
   note: string | null;
   status: string;
+  createdAt: string;
 };
 
 function buildReservation(
@@ -31,6 +32,7 @@ function buildReservation(
     email: null,
     note: null,
     status: "booked",
+    createdAt: "2027-01-12T22:30:00Z",
     ...overrides,
   };
 }

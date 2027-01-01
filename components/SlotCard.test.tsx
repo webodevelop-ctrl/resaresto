@@ -61,6 +61,16 @@ describe("SlotCard", () => {
     expect(html).toContain("Près de la fenêtre");
   });
 
+  it.each([
+    new Date("2027-01-12T22:30:00Z"),
+    // As sent by the API.
+    "2027-01-12T22:30:00Z",
+  ])("shows when the reservation was received: %o", (createdAt) => {
+    expect(render([reservation({ createdAt })])).toContain(
+      "Reçue le 12 janvier à 23h30",
+    );
+  });
+
   it("counts absent customers but not cancelled reservations", () => {
     const html = render([
       reservation({ id: 1, partySize: 2, status: "arrived" }),

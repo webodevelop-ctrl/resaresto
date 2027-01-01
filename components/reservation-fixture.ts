@@ -9,6 +9,7 @@ export function reservation(overrides: Partial<SlotReservation> = {}) {
     phone: "01 99 00 00 01",
     note: null,
     status: "booked",
+    createdAt: new Date("2027-01-12T22:30:00Z"),
     ...overrides,
   } satisfies SlotReservation;
 }

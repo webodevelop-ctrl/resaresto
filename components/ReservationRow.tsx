@@ -1,11 +1,15 @@
 import { Button } from "@/components/ui/button";
+import { formatReceivedAt } from "@/lib/booking";
 import type { Reservation, ReservationStatus } from "@/lib/reservations";
 import { cn } from "@/lib/utils";
 
 export type SlotReservation = Pick<
   Reservation,
   "id" | "name" | "partySize" | "phone" | "note" | "status"
->;
+> & {
+  /** A Date on the first render, then ISO text once refreshed by the API. */
+  createdAt: Date | string;
+};
 
 export type RowActions = {
   onStatusChange: (id: number, status: ReservationStatus) => void;
@@ -121,7 +125,8 @@ export default function ReservationRow({
   error,
   ...actions
 }: ReservationRowProps) {
-  const { name, partySize, phone, note, status } = actions.reservation;
+  const { name, partySize, phone, note, status, createdAt } =
+    actions.reservation;
   const isCancelled = status === "cancelled";
 
   return (
@@ -151,6 +156,9 @@ export default function ReservationRow({
         {note && (
           <p className="mt-1 wrap-anywhere whitespace-pre-line">{note}</p>
         )}
+        <p className="mt-1 text-sm text-muted-foreground">
+          Reçue le {formatReceivedAt(createdAt)}
+        </p>
       </div>
       {!isCancelled && <ReservationActions {...actions} />}
       {error && (
