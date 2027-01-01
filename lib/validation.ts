@@ -1,5 +1,7 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_MAX_LENGTH = 254;
+// PostgreSQL cannot store the NUL character.
+const NUL = "\0";
 
 /** The fields of a JSON body, empty when it is not an object. */
 export function toFields(body: unknown): Record<string, unknown> {
@@ -12,8 +14,7 @@ export function toFields(body: unknown): Record<string, unknown> {
 export function parseText(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null;
   const text = value.trim();
-  // PostgreSQL cannot store the NUL character.
-  if (!text || text.length > maxLength || text.includes("\0")) return null;
+  if (!text || text.length > maxLength || text.includes(NUL)) return null;
   return text;
 }
 
