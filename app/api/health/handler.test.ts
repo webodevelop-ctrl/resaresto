@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { pingDatabase } from "@/lib/health";
-import { createGetHandler, PING_TIMEOUT_MS } from "./handler";
+import type { checkDatabase } from "@/lib/health";
+import { createGetHandler, CHECK_TIMEOUT_MS } from "./handler";
 
-const pingDouble = vi.fn<typeof pingDatabase>();
-const GET = createGetHandler({ pingDatabase: pingDouble });
+const checkDouble = vi.fn<typeof checkDatabase>();
+const GET = createGetHandler({ checkDatabase: checkDouble });
 
 beforeEach(() => {
-  pingDouble.mockReset();
+  checkDouble.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -14,8 +14,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("answers 200 without an account when the database answers", async () => {
-  pingDouble.mockResolvedValue();
+it("answers 200 without an account when the database is ready", async () => {
+  checkDouble.mockResolvedValue();
 
   const response = await GET();
 
@@ -25,7 +25,7 @@ it("answers 200 without an account when the database answers", async () => {
 });
 
 it("answers 503 without the cause when the database fails", async () => {
-  pingDouble.mockRejectedValue(new Error("connect ECONNREFUSED 10.0.0.1"));
+  checkDouble.mockRejectedValue(new Error("connect ECONNREFUSED 10.0.0.1"));
 
   const response = await GET();
 
@@ -34,12 +34,25 @@ it("answers 503 without the cause when the database fails", async () => {
   expect(await response.json()).toEqual({ error: "Service indisponible." });
 });
 
+it("answers 503 while a migration is pending, and names it in the log only", async () => {
+  checkDouble.mockRejectedValue(new Error("pending migrations: 004_b.sql"));
+
+  const response = await GET();
+
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error: "Service indisponible." });
+  expect(console.error).toHaveBeenCalledWith(
+    "Health check failed:",
+    "pending migrations: 004_b.sql",
+  );
+});
+
 it("answers 503 when the database stays silent", async () => {
   vi.useFakeTimers();
-  pingDouble.mockReturnValue(new Promise(() => {}));
+  checkDouble.mockReturnValue(new Promise(() => {}));
 
   const pending = GET();
-  await vi.advanceTimersByTimeAsync(PING_TIMEOUT_MS);
+  await vi.advanceTimersByTimeAsync(CHECK_TIMEOUT_MS);
 
   expect((await pending).status).toBe(503);
 });

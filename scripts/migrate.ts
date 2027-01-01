@@ -1,7 +1,7 @@
 // Applies the pending `-- up` blocks of migrations/*.sql, in file name order.
 import { readdir, readFile } from "node:fs/promises";
 import { getPool } from "../lib/db.ts";
-import { parseMigration } from "../lib/migrations.ts";
+import { getPendingMigrations, parseMigration } from "../lib/migrations.ts";
 
 const directory = new URL("../migrations/", import.meta.url);
 
@@ -19,11 +19,10 @@ try {
   const { rows } = await client.query<{ name: string }>(
     "SELECT name FROM schema_migrations",
   );
-  const applied = new Set(rows.map((row) => row.name));
-  const files = (await readdir(directory))
-    .filter((file) => file.endsWith(".sql"))
-    .sort();
-  const pending = files.filter((file) => !applied.has(file));
+  const pending = getPendingMigrations(
+    await readdir(directory),
+    rows.map((row) => row.name),
+  );
 
   for (const file of pending) {
     const { up } = parseMigration(

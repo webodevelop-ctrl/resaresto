@@ -1,22 +1,22 @@
-import type { pingDatabase } from "@/lib/health";
+import type { checkDatabase } from "@/lib/health";
 
-type Dependencies = { pingDatabase: typeof pingDatabase };
+type Dependencies = { checkDatabase: typeof checkDatabase };
 
-export const PING_TIMEOUT_MS = 3000;
+export const CHECK_TIMEOUT_MS = 3000;
 
-/** Public: says whether the database answers, never why it does not. */
-export function createGetHandler({ pingDatabase }: Dependencies) {
+/** Public: says whether the database is ready, never why it is not. */
+export function createGetHandler({ checkDatabase }: Dependencies) {
   return async function GET(): Promise<Response> {
     const headers = { "Cache-Control": "no-store" };
     let timer: NodeJS.Timeout | undefined;
     try {
       // The pool has no timeout: a silent database would block the answer.
       await Promise.race([
-        pingDatabase(),
+        checkDatabase(),
         new Promise<never>((_resolve, reject) => {
           timer = setTimeout(
             () => reject(new Error("no answer in time")),
-            PING_TIMEOUT_MS,
+            CHECK_TIMEOUT_MS,
           );
         }),
       ]);
