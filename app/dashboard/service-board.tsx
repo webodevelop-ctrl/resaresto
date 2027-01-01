@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import SlotCard, { getCancelButtonId } from "@/components/SlotCard";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { callApi } from "@/lib/api-client";
 import { formatDay, formatTime } from "@/lib/booking";
 import { isOpenDay, today } from "@/lib/dates";
@@ -188,15 +188,27 @@ export function ServiceBoard({
             <DayPicker date={date} isToday={isToday} onChange={goTo} />
           </div>
         </div>
-        <Button
-          onClick={() => {
-            setNotice(null);
-            setIsAdding(true);
-          }}
-          className={PAGE_ACTION_CLASSES}
-        >
-          Ajouter une réservation
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={`/api/reservations/export?date=${date}`}
+            download
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-11 px-4 text-base md:h-12",
+            )}
+          >
+            Exporter en CSV
+          </a>
+          <Button
+            onClick={() => {
+              setNotice(null);
+              setIsAdding(true);
+            }}
+            className={PAGE_ACTION_CLASSES}
+          >
+            Ajouter une réservation
+          </Button>
+        </div>
       </div>
 
       <div role="status">

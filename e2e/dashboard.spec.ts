@@ -181,6 +181,16 @@ test("ajouter une réservation par téléphone, dans la limite des places", asyn
   );
 });
 
+test("exporter en CSV les réservations du jour affiché", async ({ page }) => {
+  await openDashboard(page);
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Exporter en CSV" }).click();
+
+  expect((await downloading).suggestedFilename()).toBe(
+    `reservations-${date}.csv`,
+  );
+});
+
 test("régler la capacité d'un créneau", async ({ page }) => {
   const { slots } = await openDashboard(page);
   await page.getByRole("link", { name: "Créneaux" }).click();
