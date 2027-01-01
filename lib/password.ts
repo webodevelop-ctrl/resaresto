@@ -6,6 +6,7 @@ import {
 } from "node:crypto";
 
 const KEY_LENGTH = 32;
+const SALT_LENGTH = 16;
 const COST = { N: 2 ** 15, r: 8, p: 3 };
 const MAX_MEMORY = 64 * 1024 * 1024;
 
@@ -23,7 +24,7 @@ function derive(password: string, salt: Buffer, options: ScryptOptions) {
 
 /** Returns "scrypt$N$r$p$salt$key", so the cost can change later. */
 export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16);
+  const salt = randomBytes(SALT_LENGTH);
   const key = await derive(password, salt, COST);
   return [
     "scrypt",
