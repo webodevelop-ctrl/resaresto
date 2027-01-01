@@ -156,6 +156,7 @@ export async function sendConfirmation(
 ): Promise<void> {
   const { email } = booking;
   if (!email) return;
+  const url = getSiteUrl(`/reservation/${token}`);
   await send(
     compose(
       { ...booking, email },
@@ -165,8 +166,9 @@ export async function sendConfirmation(
         `${SIGNATURE}\n${RESTAURANT_STREET}, ${RESTAURANT_CITY}\n${RESTAURANT_PHONE}`,
         "Un empêchement ? Vous pouvez annuler jusqu'au jour même avec le lien ci-dessous. Pour un changement, appelez-nous.",
       ],
+      { label: "Voir ou annuler ma réservation", url },
     ),
-    getSiteUrl(`/reservation/${token}`),
+    url,
   );
 }
 

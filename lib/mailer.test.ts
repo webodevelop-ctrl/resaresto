@@ -39,6 +39,15 @@ it("confirms the table", async () => {
   expect(message.html).toContain("Camille &lt;b&gt;");
 });
 
+it("gives the link to cancel in the confirmation, in text and in HTML", async () => {
+  await sendConfirmation(booking, "secret");
+
+  const message = sendMail.mock.calls[0][0];
+  const url = "https://chezlina.example/reservation/secret";
+  expect(message.text).toContain(`Voir ou annuler ma réservation : ${url}`);
+  expect(message.html).toContain(`href="${url}"`);
+});
+
 it("announces a cancellation", async () => {
   await sendCancellation(booking);
 
