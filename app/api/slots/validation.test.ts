@@ -5,7 +5,7 @@ it("accepts a positive integer id", () => {
   expect(parseSlotId("12")).toBe(12);
 });
 
-it.each(["", "0", "-1", "1.5", "abc", "1e3", "9999999999"])(
+it.each(["", "0", "01", " 12", "-1", "1.5", "abc", "1e3", "9999999999"])(
   "rejects the id %j",
   (value) => {
     expect(parseSlotId(value)).toBeNull();
