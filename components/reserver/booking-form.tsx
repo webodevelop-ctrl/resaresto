@@ -17,10 +17,11 @@ import {
   formatTime,
   LUNCH_TIMES,
   PUBLIC_PARTY_MAX,
-  RESTAURANT_PHONE,
   RESTAURANT_PHONE_HREF,
   type BookingChoice,
 } from "@/lib/booking";
+import type { Lang } from "@/lib/i18n";
+import { RESERVER_TEXTS } from "@/lib/texts/reserver";
 import { cn } from "@/lib/utils";
 import type { ConfirmedBooking } from "./confirmation";
 
@@ -32,16 +33,14 @@ type Availability = { date: string; result: ApiResult<Seats[]> };
 const CONTROL_CLASSES =
   "block w-full border border-foreground bg-background px-4 pt-6 text-lg font-semibold transition-colors hover:bg-muted focus:outline-3 focus:-outline-offset-3 focus:outline-primary aria-invalid:border-destructive";
 
-async function loadAvailability(date: string): Promise<Availability> {
+async function loadAvailability(
+  date: string,
+  lang: Lang,
+): Promise<Availability> {
   return {
     date,
-    result: await callApi<Seats[]>(`/api/availability?date=${date}`),
+    result: await callApi<Seats[]>(`/api/availability?date=${date}`, { lang }),
   };
-}
-
-function formatSeats(count: number): string {
-  if (count === 0) return "Complet";
-  return count === 1 ? "1 place" : `${count} places`;
 }
 
 type ControlProps = {
@@ -117,14 +116,17 @@ function focusFirstError(form: HTMLFormElement) {
 }
 
 export function BookingForm({
+  lang,
   days,
   initialChoice,
   onBooked,
 }: {
+  lang: Lang;
   days: string[];
   initialChoice: BookingChoice;
   onBooked: (booking: ConfirmedBooking) => void;
 }) {
+  const texts = RESERVER_TEXTS[lang];
   const formRef = useRef<HTMLFormElement>(null);
   const [date, setDate] = useState(initialChoice.date);
   const [partySize, setPartySize] = useState(initialChoice.partySize);
@@ -147,13 +149,13 @@ export function BookingForm({
 
   useEffect(() => {
     let isCurrent = true;
-    void loadAvailability(date).then((latest) => {
+    void loadAvailability(date, lang).then((latest) => {
       if (isCurrent) setLoaded(latest);
     });
     return () => {
       isCurrent = false;
     };
-  }, [date]);
+  }, [date, lang]);
 
   /** A new choice makes the message about the previous one obsolete. */
   function clearErrors(...names: string[]) {
@@ -176,6 +178,7 @@ export function BookingForm({
     setFailure(null);
     const result = await callApi<ConfirmedBooking>("/api/reservations", {
       method: "POST",
+      lang,
       body: {
         date,
         time: chosenTime,
@@ -192,7 +195,7 @@ export function BookingForm({
     }
     // The slot may have just filled up: show the seats that are left.
     if (result.fields.time && chosenTime) {
-      setLoaded(await loadAvailability(date));
+      setLoaded(await loadAvailability(date, lang));
     }
     setPending(false);
     setFailure(result);
@@ -203,16 +206,17 @@ export function BookingForm({
     setLoaded(null);
     // The button disappears: the focus stays in the form.
     formRef.current?.querySelector<HTMLElement>("select")?.focus();
-    setLoaded(await loadAvailability(date));
+    setLoaded(await loadAvailability(date, lang));
   }
 
   /** What to do when the chosen time cannot be booked. */
   function getTimeHint(): string | null {
     if (!availability?.ok || chosenTime) return null;
+    const party = formatPartySize(partySize, lang);
     if (![...seats.keys()].some(hasSeats)) {
-      return `Plus assez de places ce jour-là pour ${formatPartySize(partySize)}. Choisissez un autre jour.`;
+      return texts.fullDay(party);
     }
-    return `Plus assez de places à ${formatTime(time)} pour ${formatPartySize(partySize)}. Choisissez une autre heure.`;
+    return texts.fullTime(formatTime(time, lang), party);
   }
 
   function renderTimes(title: string, times: string[]) {
@@ -224,6 +228,7 @@ export function BookingForm({
         <div className="mt-2 grid grid-cols-4 gap-2">
           {times.map((item) => {
             const count = seats.get(item);
+            const [clock, period] = formatTime(item, lang).split(" ");
             return (
               <label
                 key={item}
@@ -247,10 +252,12 @@ export function BookingForm({
                   className="sr-only"
                 />
                 <span className="text-lg font-semibold">
-                  {formatTime(item)}
+                  {clock}
+                  {/* "12:30 pm" is too wide for four blocks in a row. */}
+                  {period && <span className="max-lg:sr-only"> {period}</span>}
                 </span>
                 <span className="text-sm">
-                  {count === undefined ? "\u00a0" : formatSeats(count)}
+                  {count === undefined ? "\u00a0" : texts.formatSeats(count)}
                 </span>
               </label>
             );
@@ -270,13 +277,13 @@ export function BookingForm({
       method="post"
       noValidate
       onSubmit={handleSubmit}
-      aria-label="Réserver une table"
+      aria-label={texts.book}
       className="mt-10"
     >
       <div className="grid grid-cols-2 gap-4">
         <BookingField
           name="date"
-          label="Jour"
+          label={texts.day}
           error={errors.date}
           className="col-span-2 lg:col-span-1"
         >
@@ -296,7 +303,7 @@ export function BookingForm({
               >
                 {days.map((day) => (
                   <option key={day} value={day}>
-                    {formatDay(day)}
+                    {formatDay(day, lang)}
                   </option>
                 ))}
               </select>
@@ -306,7 +313,7 @@ export function BookingForm({
         </BookingField>
         <BookingField
           name="partySize"
-          label="Personnes"
+          label={texts.partySize}
           error={errors.partySize}
           className="col-span-2 lg:col-span-1"
         >
@@ -326,7 +333,7 @@ export function BookingForm({
               >
                 {Array.from({ length: PUBLIC_PARTY_MAX }, (_, index) => (
                   <option key={index} value={index + 1}>
-                    {formatPartySize(index + 1)}
+                    {formatPartySize(index + 1, lang)}
                   </option>
                 ))}
               </select>
@@ -336,12 +343,12 @@ export function BookingForm({
         </BookingField>
       </div>
       <p className="mt-2 flex min-h-11 flex-wrap items-center gap-x-1.5">
-        Plus de {PUBLIC_PARTY_MAX} personnes&nbsp;?
+        {texts.largeParty}
         <a
           href={RESTAURANT_PHONE_HREF}
           className="inline-flex min-h-11 items-center underline underline-offset-4 focus-mark hover:no-underline"
         >
-          Appelez le {RESTAURANT_PHONE}
+          {texts.call}
         </a>
       </p>
 
@@ -351,9 +358,11 @@ export function BookingForm({
         aria-busy={availability === null}
         className="mt-8 min-w-0"
       >
-        <legend className="text-2xl font-semibold tracking-tight">Heure</legend>
-        {renderTimes("Midi", LUNCH_TIMES)}
-        {renderTimes("Soir", DINNER_TIMES)}
+        <legend className="text-2xl font-semibold tracking-tight">
+          {texts.time}
+        </legend>
+        {renderTimes(texts.lunch, LUNCH_TIMES)}
+        {renderTimes(texts.dinner, DINNER_TIMES)}
         <div id="booking-time-message" aria-live="polite">
           {errors.time ? (
             <p className="mt-3 text-destructive">{errors.time}</p>
@@ -362,7 +371,7 @@ export function BookingForm({
           )}
           {availability?.ok === false && (
             <p className="mt-3 text-destructive">
-              Les places n&apos;ont pas pu être affichées. {availability.error}
+              {texts.seatsFailed} {availability.error}
             </p>
           )}
         </div>
@@ -372,7 +381,7 @@ export function BookingForm({
             onClick={retry}
             className="min-h-11 font-semibold underline underline-offset-4 focus-mark hover:no-underline"
           >
-            Réessayer
+            {texts.retry}
           </button>
         )}
       </fieldset>
@@ -386,22 +395,22 @@ export function BookingForm({
           id="booking-contact"
           className="text-2xl font-semibold tracking-tight"
         >
-          Vos coordonnées
+          {texts.contact}
         </h2>
-        <BookingField name="name" label="Nom" error={errors.name}>
+        <BookingField name="name" label={texts.name} error={errors.name}>
           {(control) => <input {...control} required autoComplete="name" />}
         </BookingField>
-        <BookingField name="email" label="E-mail" error={errors.email}>
+        <BookingField name="email" label={texts.email} error={errors.email}>
           {(control) => (
             <input {...control} type="email" required autoComplete="email" />
           )}
         </BookingField>
-        <BookingField name="phone" label="Téléphone" error={errors.phone}>
+        <BookingField name="phone" label={texts.phone} error={errors.phone}>
           {(control) => (
             <input {...control} type="tel" required autoComplete="tel" />
           )}
         </BookingField>
-        <BookingField name="note" label="Note (facultatif)" error={errors.note}>
+        <BookingField name="note" label={texts.note} error={errors.note}>
           {({ className, ...control }) => (
             <textarea
               {...control}
@@ -422,7 +431,7 @@ export function BookingForm({
         disabled={pending}
         className="mt-8 h-18 w-full rounded-none border-0 px-8 text-lg font-semibold hover:bg-[color-mix(in_oklch,var(--primary),black_15%)] focus-visible:ring-white focus-visible:ring-inset"
       >
-        {pending ? "Réservation en cours…" : "Réserver une table"}
+        {pending ? texts.pending : texts.book}
       </Button>
     </form>
   );
