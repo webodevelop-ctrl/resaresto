@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { withSession } from "@/lib/auth";
 import { isDay } from "@/lib/dates";
 import type { listReservations, Reservation } from "@/lib/reservations";
 
@@ -31,7 +31,7 @@ function toRow(reservation: Reservation): string[] {
 }
 
 export function createExportHandler({ listReservations }: ExportDependencies) {
-  return async (request: NextRequest): Promise<Response> => {
+  return withSession(async (request) => {
     const date = request.nextUrl.searchParams.get("date");
     if (!isDay(date)) {
       return Response.json(
@@ -53,5 +53,5 @@ export function createExportHandler({ listReservations }: ExportDependencies) {
         "Cache-Control": "no-store",
       },
     });
-  };
+  });
 }

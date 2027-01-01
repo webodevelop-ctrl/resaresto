@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { listReservations, Reservation } from "@/lib/reservations";
+import { createSessionToken, SESSION_COOKIE } from "@/lib/session";
 import { createExportHandler } from "./handler";
 
 const listDouble = vi.fn<typeof listReservations>();
@@ -22,11 +23,20 @@ const reservation: Reservation = {
 
 beforeEach(() => {
   listDouble.mockReset();
+  vi.stubEnv("SESSION_SECRET", "a".repeat(32));
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
-function get(query: string) {
+function get(query: string, connected = true) {
+  const headers: HeadersInit = connected
+    ? { cookie: `${SESSION_COOKIE}=${createSessionToken(1)}` }
+    : {};
   return GET(
-    new NextRequest(`http://localhost:3000/api/reservations/export${query}`),
+    new NextRequest(`http://localhost:3000/api/reservations/export${query}`, {
+      headers,
+    }),
   );
 }
 
@@ -40,6 +50,11 @@ async function exportText(reservations: Reservation[]) {
 }
 
 describe("GET", () => {
+  it("answers 401 without a session", async () => {
+    expect((await get("?date=2026-01-15", false)).status).toBe(401);
+    expect(listDouble).not.toHaveBeenCalled();
+  });
+
   it("downloads the reservations of a day", async () => {
     listDouble.mockResolvedValue([reservation]);
 
