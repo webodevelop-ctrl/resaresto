@@ -1,12 +1,16 @@
 import { createHash, randomBytes } from "node:crypto";
 
+const TOKEN_BYTES = 32;
+// 32 bytes in base64url: 43 characters among letters, digits, "-" and "_".
+const TOKEN_PATTERN = /^[\w-]{43}$/;
+
 /** The secret of a cancellation link: 256 random bits. */
 export function createCancelToken(): string {
-  return randomBytes(32).toString("base64url");
+  return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
 export function isCancelToken(value: string): boolean {
-  return /^[\w-]{43}$/.test(value);
+  return TOKEN_PATTERN.test(value);
 }
 
 /** Only the hash is stored: reading the database gives no usable link. */
