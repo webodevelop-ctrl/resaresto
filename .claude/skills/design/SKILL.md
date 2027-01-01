@@ -9,7 +9,7 @@ description: Règles visuelles du site Chez Lina (jetons, typographie, photos, m
 
 - `DESIGN.md` décrit la direction et son pourquoi. Ce skill en donne les règles. Si une décision change, mets à jour les deux.
 - L'accueil sert de référence : `app/page.tsx`, `components/home/`, `app/globals.css`. Réutilise ses classes avant d'en écrire de nouvelles.
-- **Pages publiques** (`/`, `/reserver`, `/reservation/[token]`) : toutes les règles s'appliquent.
+- **Pages publiques** (`/`, `/reserver`, `/reservation/[token]`, `/privatiser`) : toutes les règles s'appliquent.
 - **Espace équipe** (`/login`, `/dashboard` et ses sous-pages) : mêmes couleurs et même police, mais les formes arrondies et les tailles de shadcn. Seuls les jetons, la police, les états de l'espace équipe et la vérification s'y appliquent.
 
 ## 1. Jetons
@@ -90,6 +90,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
   - En dessous : jour, puis personnes et heure, puis bouton en pleine largeur. Champs de 64px, bouton de 60px.
 - **Champs de la barre :** des `select` natifs, avec un vrai `label` gris en haut, la valeur en graisse 600 dessous et le chevron à droite. Reprends cette forme pour les champs des autres pages publiques, avec un contour encre de 1px sur fond blanc (`app/reserver/booking-form.tsx`).
 - **En-tête :** « Chez Lina » à gauche, puis « La carte » et « Nous trouver », visibles aussi sur téléphone, sans menu caché.
+- **`/privatiser` :** trois faits en colonnes, chacun sous un trait encre de 3px (seule page publique à l'employer) ; action « Appeler le… » sur fond bleu. Sans `data-booking` dans la page, passe `ctaFromStart` à `SiteHeader`.
 - **Plats :** une liste sans carte ni filet. Nom et détail à gauche, prix à droite sur la ligne du nom, 24px entre les plats, 32px dès 768px.
 - **Espace équipe :** les composants de `components/ui/`, sans changer leurs formes. Boutons d'au moins 44px, champs de 48px. Action de la page : `PAGE_ACTION_CLASSES`, collée en bas du téléphone. Formulaires : `FormDialog`. Créneaux : lignes dépliables (`SlotCard`), sans carte. Heures et titres en `display`, les heures à 112 % de largeur sur téléphone aussi.
 

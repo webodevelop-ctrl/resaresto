@@ -19,18 +19,22 @@ const CTA_WHITE =
  * Away from the home page, `home` is its address: the links lead back to it.
  * `solid` is for a page without an opening photo: white from the start.
  * `bookingHref` is where "Réserver une table" leads.
+ * `ctaFromStart` is for a page with no booking action of its own: without it,
+ * "Réserver une table" would never appear there.
  */
 export function SiteHeader({
   home = "",
   solid = false,
   bookingHref = BOOKING_HREF,
+  ctaFromStart = false,
 }: {
   home?: string;
   solid?: boolean;
   bookingHref?: string;
+  ctaFromStart?: boolean;
 }) {
   const [atTop, setAtTop] = useState(true);
-  const [showCta, setShowCta] = useState(false);
+  const [showCta, setShowCta] = useState(ctaFromStart);
   const [onBlue, setOnBlue] = useState(false);
 
   useEffect(() => {
