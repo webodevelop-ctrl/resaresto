@@ -12,7 +12,8 @@
   "enabledPlugins": {
     "mon-arsenal@mes-plugins": true,
     "frontend-design@claude-plugins-official": false,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "mes-plugins": {
