@@ -1,6 +1,6 @@
 export type Dish = { name: string; detail?: string; price: number };
 
-// The menu is fixed. Dishes and prices are fictional.
+// The menu is fixed. Dishes and prices, in euros, are fictional.
 export const STARTERS: Dish[] = [
   { name: "Œuf mayonnaise", price: 7 },
   { name: "Poireaux vinaigrette", detail: "noisettes", price: 9 },
