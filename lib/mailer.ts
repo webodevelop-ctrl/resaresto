@@ -21,6 +21,7 @@ type Message = {
   link: { label: string; url: string };
 };
 
+const SIGNATURE = "Chez Lina";
 const DEFAULT_PORT = 587;
 const TIMEOUT_MS = 10_000;
 
@@ -39,9 +40,7 @@ function escapeHtml(text: string): string {
 }
 
 function toText({ paragraphs, link }: Message): string {
-  return [...paragraphs, `${link.label} : ${link.url}`, "Chez Lina"].join(
-    "\n\n",
-  );
+  return [...paragraphs, `${link.label} : ${link.url}`, SIGNATURE].join("\n\n");
 }
 
 function toHtml({ paragraphs, link }: Message): string {
@@ -53,7 +52,7 @@ function toHtml({ paragraphs, link }: Message): string {
 <body style="margin:0;padding:24px;background:#ffffff;color:#0a0d14;font:16px/1.5 Arial,sans-serif">
 ${body}
 <p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:16px 24px;background:#0037f5;color:#ffffff;font-weight:bold;text-decoration:none">${escapeHtml(link.label)}</a></p>
-<p><strong>Chez Lina</strong></p>
+<p><strong>${SIGNATURE}</strong></p>
 </body>
 </html>`;
 }
