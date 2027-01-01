@@ -22,6 +22,11 @@ it("normalizes an email", () => {
   expect(parseEmail(" Lina@Example.com ")).toBe("lina@example.com");
 });
 
+it("accepts an email of 254 characters, not one more", () => {
+  expect(parseEmail(`${"a".repeat(242)}@example.com`)).not.toBeNull();
+  expect(parseEmail(`${"a".repeat(243)}@example.com`)).toBeNull();
+});
+
 it.each([undefined, "lina", "lina@example", "a b@example.com"])(
   "rejects the email %j",
   (value) => {
