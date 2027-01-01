@@ -11,6 +11,16 @@ describe("parseMigration", () => {
     });
   });
 
+  it("reads a file with Windows line endings", () => {
+    const sql =
+      "-- up\r\nCREATE TABLE a ();\r\n\r\n-- down\r\nDROP TABLE a;\r\n";
+
+    expect(parseMigration(sql)).toEqual({
+      up: "CREATE TABLE a ();",
+      down: "DROP TABLE a;",
+    });
+  });
+
   it.each([
     ["no block", "CREATE TABLE a ();"],
     ["no down block", "-- up\nCREATE TABLE a ();"],
