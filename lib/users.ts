@@ -11,6 +11,7 @@ export class EmailTakenError extends Error {
   }
 }
 
+/** Throws EmailTakenError when the address already has an account. */
 export async function insertUser(input: {
   email: string;
   passwordHash: string;
