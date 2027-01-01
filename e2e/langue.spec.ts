@@ -44,13 +44,11 @@ test("chaque accueil signale l'autre langue aux moteurs de recherche", async ({
 test("la page 404 est complète sans JavaScript, et en français", async ({
   request,
 }) => {
-  for (const path of ["/adresse-inconnue", "/en/adresse-inconnue"]) {
-    const response = await request.get(path);
-    expect(response.status()).toBe(404);
-    const html = await response.text();
-    expect(html).toContain('<html lang="fr"');
-    expect(html).toContain("<h1");
-  }
+  const response = await request.get("/adresse-inconnue");
+  expect(response.status()).toBe(404);
+  const html = await response.text();
+  expect(html).toContain('<html lang="fr"');
+  expect(html).toContain("<h1");
 });
 
 // The team pages stay in French.

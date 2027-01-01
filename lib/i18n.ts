@@ -26,6 +26,20 @@ export function listAlternates(path: string) {
   };
 }
 
+// The first segment of the French pages an English address may lead to.
+const FRENCH_FALLBACKS = [
+  "login",
+  "dashboard",
+  "reserver",
+  "privatiser",
+  "reservation",
+];
+
+/** Whether "/en/<segment>/…" exists, in English or else in French. */
+export function isKnownEnglishPath(segment: string): boolean {
+  return FRENCH_FALLBACKS.includes(segment);
+}
+
 /**
  * Where an English address without a page of its own leads: the French page,
  * with the same query.
