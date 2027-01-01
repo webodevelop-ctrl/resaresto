@@ -3,6 +3,7 @@ import type { Reservation } from "./reservations";
 
 export type Service = "lunch" | "dinner";
 
+// Lunch ends at 13:30 and dinner starts at 19:30: any time in between works.
 const DINNER_START = "16:00";
 
 const parisTime = new Intl.DateTimeFormat("fr-FR", {
