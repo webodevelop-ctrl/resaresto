@@ -13,6 +13,11 @@ describe("getService", () => {
     expect(getService("13:30")).toBe("lunch");
     expect(getService("19:30")).toBe("dinner");
   });
+
+  it("starts dinner at 16:00 sharp", () => {
+    expect(getService("15:59")).toBe("lunch");
+    expect(getService("16:00")).toBe("dinner");
+  });
 });
 
 describe("getCurrentService", () => {
