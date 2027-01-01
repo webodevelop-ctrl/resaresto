@@ -1,3 +1,13 @@
+/** The migration files not applied yet, in the order to apply them. */
+export function getPendingMigrations(
+  files: string[],
+  applied: string[],
+): string[] {
+  return files
+    .filter((file) => file.endsWith(".sql") && !applied.includes(file))
+    .sort();
+}
+
 /** Splits a migration file into its `-- up` and `-- down` blocks. */
 export function parseMigration(sql: string): { up: string; down: string } {
   const match =
