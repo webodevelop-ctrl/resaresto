@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildFrenchFallback,
+  isKnownEnglishPath,
   LANG_HEADER,
   listAlternates,
   localizePath,
@@ -39,6 +40,18 @@ describe("listAlternates", () => {
       en: "/en",
       "x-default": "/",
     });
+  });
+});
+
+describe("isKnownEnglishPath", () => {
+  it("knows the pages that exist in French", () => {
+    expect(isKnownEnglishPath("login")).toBe(true);
+    expect(isKnownEnglishPath("reservation")).toBe(true);
+  });
+
+  it("does not know any other address", () => {
+    expect(isKnownEnglishPath("inconnu")).toBe(false);
+    expect(isKnownEnglishPath("reserver-2")).toBe(false);
   });
 });
 
