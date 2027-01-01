@@ -11,6 +11,7 @@ const parisTime = new Intl.DateTimeFormat("fr-FR", {
   minute: "2-digit",
 });
 
+/** Lunch before 16:00, dinner from then on. */
 export function getService(time: string): Service {
   return time < DINNER_START ? "lunch" : "dinner";
 }
