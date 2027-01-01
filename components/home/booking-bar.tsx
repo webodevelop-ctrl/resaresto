@@ -9,6 +9,8 @@ import {
   LUNCH_TIMES,
   PUBLIC_PARTY_MAX,
 } from "@/lib/booking";
+import { type Lang, localizePath } from "@/lib/i18n";
+import { HOME_TEXTS } from "@/lib/texts/home";
 
 function BookingField({
   name,
@@ -51,51 +53,59 @@ function BookingField({
 
 /** Sends the choice to /reserver, where the customer completes the booking. */
 export function BookingBar({
+  lang,
   days,
   suggestion,
 }: {
+  lang: Lang;
   days: string[];
   suggestion: { date: string; time: string };
 }) {
+  const texts = HOME_TEXTS[lang].bar;
+
   return (
     <form
       id="reserver"
       data-booking
-      action="/reserver"
-      aria-label="Réserver une table"
+      action={localizePath(lang, "/reserver")}
+      aria-label={texts.book}
       className="grid grid-cols-2 bg-background text-foreground lg:grid-cols-[1.4fr_1fr_1fr_auto]"
     >
       <BookingField
         name="date"
-        label="Jour"
+        label={texts.day}
         defaultValue={suggestion.date}
         className="col-span-2 lg:col-span-1"
       >
         {days.map((day) => (
           <option key={day} value={day}>
-            {formatDay(day)}
+            {formatDay(day, lang)}
           </option>
         ))}
       </BookingField>
-      <BookingField name="partySize" label="Personnes" defaultValue="2">
+      <BookingField name="partySize" label={texts.partySize} defaultValue="2">
         {Array.from({ length: PUBLIC_PARTY_MAX }, (_, index) => (
           <option key={index} value={index + 1}>
-            {formatPartySize(index + 1)}
+            {formatPartySize(index + 1, lang)}
           </option>
         ))}
       </BookingField>
-      <BookingField name="time" label="Heure" defaultValue={suggestion.time}>
-        <optgroup label="Midi">
+      <BookingField
+        name="time"
+        label={texts.time}
+        defaultValue={suggestion.time}
+      >
+        <optgroup label={texts.lunch}>
           {LUNCH_TIMES.map((time) => (
             <option key={time} value={time}>
-              {formatTime(time)}
+              {formatTime(time, lang)}
             </option>
           ))}
         </optgroup>
-        <optgroup label="Soir">
+        <optgroup label={texts.dinner}>
           {DINNER_TIMES.map((time) => (
             <option key={time} value={time}>
-              {formatTime(time)}
+              {formatTime(time, lang)}
             </option>
           ))}
         </optgroup>
@@ -104,7 +114,7 @@ export function BookingBar({
         type="submit"
         className="col-span-2 h-15 rounded-none border-0 px-8 text-lg font-semibold hover:bg-[color-mix(in_oklch,var(--primary),black_15%)] focus-visible:ring-white focus-visible:ring-inset lg:col-span-1 lg:h-full"
       >
-        Réserver une table
+        {texts.book}
       </Button>
     </form>
   );

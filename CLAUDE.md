@@ -17,7 +17,7 @@ Next.js (App Router, TypeScript, Tailwind, shadcn/ui), PostgreSQL avec `pg` (un 
 
 ## Conventions
 
-- Code et identifiants en anglais ; interface et messages en français.
+- Code et identifiants en anglais ; interface et messages en français. Le site public est aussi en anglais : ses textes vont dans `lib/texts/`, un fichier par page (voir « Langues » dans `SPEC.md`).
 - Tests unitaires à côté du code, sans vraie base : PostgreSQL y est remplacé par un double.
 - Tests de bout en bout dans `e2e/`, Chromium seul, compte de démo `demo@example.com` / `demo1234`.
 - Migrations SQL dans `migrations/`, avec un bloc `-- up` et un bloc `-- down`.

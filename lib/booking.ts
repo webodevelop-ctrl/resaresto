@@ -1,4 +1,5 @@
 import { addDays, currentTime, isOpenDay, today } from "./dates";
+import type { Lang } from "./i18n";
 
 export const BOOKING_WINDOW_DAYS = 60;
 export const PUBLIC_PARTY_MAX = 8;
@@ -83,16 +84,20 @@ export function parseBookingChoice(
 }
 
 // A day is a calendar date: UTC keeps it from shifting.
-const dayLabel = new Intl.DateTimeFormat("fr-FR", {
+const DAY_OPTIONS: Intl.DateTimeFormatOptions = {
   timeZone: "UTC",
   weekday: "short",
   day: "numeric",
   month: "long",
-});
+};
+const dayLabels: Record<Lang, Intl.DateTimeFormat> = {
+  fr: new Intl.DateTimeFormat("fr-FR", DAY_OPTIONS),
+  en: new Intl.DateTimeFormat("en-GB", DAY_OPTIONS),
+};
 
-/** "2026-01-15" becomes "jeu. 15 janvier". */
-export function formatDay(day: string): string {
-  return dayLabel.format(new Date(`${day}T00:00:00Z`));
+/** "2026-01-15" becomes "jeu. 15 janvier", or "Thu 15 January". */
+export function formatDay(day: string, lang: Lang = "fr"): string {
+  return dayLabels[lang].format(new Date(`${day}T00:00:00Z`));
 }
 
 const longDayLabel = new Intl.DateTimeFormat("fr-FR", {
@@ -107,13 +112,18 @@ export function formatLongDay(day: string): string {
   return longDayLabel.format(new Date(`${day}T00:00:00Z`));
 }
 
-/** 1 becomes "1 personne", 2 becomes "2 personnes". */
-export function formatPartySize(partySize: number): string {
+/** 1 becomes "1 personne", 2 becomes "2 personnes", or "2 guests". */
+export function formatPartySize(partySize: number, lang: Lang = "fr"): string {
+  if (lang === "en") return partySize === 1 ? "1 guest" : `${partySize} guests`;
   return partySize === 1 ? "1 personne" : `${partySize} personnes`;
 }
 
-/** "20:00" becomes "20h00". */
-export function formatTime(time: string): string {
+/** "20:00" becomes "20h00", or "8:00 pm". */
+export function formatTime(time: string, lang: Lang = "fr"): string {
+  if (lang === "en") {
+    const [hour, minute] = time.split(":");
+    return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? "am" : "pm"}`;
+  }
   return time.replace(":", "h");
 }
 

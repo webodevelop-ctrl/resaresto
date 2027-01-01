@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BOOKING_HREF } from "@/lib/booking";
+import { type Lang, localizePath } from "@/lib/i18n";
+import { SITE_TEXTS } from "@/lib/texts/site";
 import { cn } from "@/lib/utils";
 
 const CTA_CLASSES =
@@ -21,18 +23,26 @@ const CTA_WHITE =
  * `bookingHref` is where "Réserver une table" leads.
  * `ctaFromStart` is for a page with no booking action of its own: without it,
  * "Réserver une table" would never appear there.
+ * `translatedPath` is the French address of a page that exists in both
+ * languages: it shows the link to the other one.
  */
 export function SiteHeader({
   home = "",
   solid = false,
   bookingHref = BOOKING_HREF,
   ctaFromStart = false,
+  lang = "fr",
+  translatedPath,
 }: {
   home?: string;
   solid?: boolean;
   bookingHref?: string;
   ctaFromStart?: boolean;
+  lang?: Lang;
+  translatedPath?: string;
 }) {
+  const texts = SITE_TEXTS[lang];
+  const otherLang = lang === "fr" ? "en" : "fr";
   const [atTop, setAtTop] = useState(true);
   const [showCta, setShowCta] = useState(ctaFromStart);
   const [onBlue, setOnBlue] = useState(false);
@@ -79,7 +89,7 @@ export function SiteHeader({
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-20 flex h-18 items-center gap-5 px-4 transition-colors duration-300 md:gap-8 md:px-10",
+          "fixed inset-x-0 top-0 z-20 flex h-18 items-center gap-4 px-4 transition-colors duration-300 md:gap-8 md:px-10",
           atTop && !solid ? "text-white" : "bg-background text-foreground",
         )}
       >
@@ -90,21 +100,32 @@ export function SiteHeader({
           Chez Lina
         </a>
         <nav
-          aria-label="Navigation principale"
-          className="flex gap-5 font-medium md:gap-8 md:text-lg"
+          aria-label={texts.navigation}
+          className="flex gap-4 text-sm font-medium whitespace-nowrap min-[390px]:text-base md:gap-8 md:text-lg"
         >
           <a
             href={`${home}#carte`}
             className="py-2 underline-offset-6 focus-mark hover:underline"
           >
-            La carte
+            {texts.menu}
           </a>
           <a
             href={`${home}#infos`}
             className="py-2 underline-offset-6 focus-mark hover:underline"
           >
-            Nous trouver
+            {texts.findUs}
           </a>
+          {translatedPath && (
+            <a
+              href={localizePath(otherLang, translatedPath)}
+              lang={otherLang}
+              hrefLang={otherLang}
+              aria-label={otherLang === "en" ? "English" : "Français"}
+              className="py-2 underline-offset-6 focus-mark hover:underline"
+            >
+              {otherLang.toUpperCase()}
+            </a>
+          )}
         </nav>
         <a
           href={bookingHref}
@@ -115,7 +136,7 @@ export function SiteHeader({
             !showCta && "md:hidden",
           )}
         >
-          Réserver une table
+          {texts.book}
         </a>
       </header>
       <a
@@ -127,7 +148,7 @@ export function SiteHeader({
           !showCta && "invisible translate-y-full",
         )}
       >
-        Réserver une table
+        {texts.book}
       </a>
     </>
   );

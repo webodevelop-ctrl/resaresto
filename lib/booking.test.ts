@@ -39,6 +39,14 @@ describe("labels", () => {
     expect(formatPartySize(1)).toBe("1 personne");
     expect(formatPartySize(4)).toBe("4 personnes");
   });
+
+  it("writes them in English", () => {
+    expect(formatDay("2026-01-15", "en")).toBe("Thu 15 January");
+    expect(formatTime("12:30", "en")).toBe("12:30 pm");
+    expect(formatTime("20:00", "en")).toBe("8:00 pm");
+    expect(formatPartySize(1, "en")).toBe("1 guest");
+    expect(formatPartySize(4, "en")).toBe("4 guests");
+  });
 });
 
 describe("formatReceivedAt", () => {
