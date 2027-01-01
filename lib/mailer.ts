@@ -6,7 +6,7 @@ import {
   RESTAURANT_CITY,
   RESTAURANT_PHONE,
   RESTAURANT_STREET,
-} from "./booking";
+} from "./booking.ts";
 import type { Reservation } from "./reservations";
 
 type Booking = Pick<
@@ -186,4 +186,23 @@ export async function sendCancellation(booking: Booking): Promise<void> {
       { label: "Réserver une table", url: getSiteUrl("/reserver") },
     ),
   );
+}
+
+/**
+ * The day before: the table, and the phone for a change. No link to the
+ * reservation: only the hash of its token is stored, so the link cannot be
+ * built again.
+ */
+export async function sendReminder(booking: Booking): Promise<void> {
+  if (!booking.email) return;
+  await send({
+    to: booking.email,
+    subject: `[Chez Lina] Rappel : votre table de demain à ${formatTime(booking.time)}`,
+    paragraphs: [
+      `Bonjour ${booking.name},`,
+      `Nous vous attendons demain : ${describeTable(booking)}.`,
+      `Un empêchement, un changement ? Appelez-nous au ${RESTAURANT_PHONE}.`,
+    ],
+    link: { label: "Voir la carte", url: getSiteUrl("/#carte") },
+  });
 }

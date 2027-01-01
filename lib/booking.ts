@@ -1,4 +1,4 @@
-import { addDays, currentTime, isOpenDay, today } from "./dates";
+import { addDays, currentTime, isOpenDay, today } from "./dates.ts";
 import type { Lang } from "./i18n";
 
 export const BOOKING_WINDOW_DAYS = 60;
