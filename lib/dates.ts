@@ -41,6 +41,7 @@ export function isDay(value: unknown): value is string {
   );
 }
 
+/** Whole calendar days later, or earlier with a negative count. */
 export function addDays(day: string, count: number): string {
   const date = toUtcDate(day);
   date.setUTCDate(date.getUTCDate() + count);
