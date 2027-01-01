@@ -32,6 +32,7 @@ export async function insertUser(input: {
   }
 }
 
+/** What a login needs: the account and the hash to compare with. */
 export type Credentials = { id: number; passwordHash: string };
 
 /** Expects an email already in lower case, as stored. */
