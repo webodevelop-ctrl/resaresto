@@ -36,6 +36,7 @@ export async function hashPassword(password: string): Promise<string> {
   ].join("$");
 }
 
+/** False for a wrong password, and for a hash in another format. */
 export async function verifyPassword(
   password: string,
   stored: string,
