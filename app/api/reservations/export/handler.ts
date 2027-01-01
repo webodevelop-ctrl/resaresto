@@ -14,9 +14,13 @@ function quote(value: string): string {
   return /[";\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
-/** Anyone can book under the name "=1+1": a spreadsheet must not run it. */
+/**
+ * Anyone can book under the name "=1+1": a spreadsheet must not run it. Nor
+ * "Zoé,=1+1": one that splits on commas starts a new cell there, and quoting
+ * the value doesn't prevent it, as the quote is then in the middle of a cell.
+ */
 function neutralize(value: string): string {
-  return /^[=+\-@＝＋－＠]/.test(value) ? `'${value}` : value;
+  return value.replace(/(^|[,;\t\r\n])([\s"]*)(?=[=+\-@＝＋－＠])/g, "$1$2'");
 }
 
 function toRow(reservation: Reservation): string[] {

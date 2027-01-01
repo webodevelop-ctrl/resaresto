@@ -96,6 +96,16 @@ describe("GET", () => {
     expect(text).toContain(";'=1+1;'@zoe@example.com;");
   });
 
+  it.each([
+    ["Zoé,=1+1", ";Zoé,'=1+1;"],
+    ["Zoé, =1+1", ";Zoé, '=1+1;"],
+    ["Zoé\t@A1", ";Zoé\t'@A1;"],
+    ['Zoé,"=1+1', ';"Zoé,""\'=1+1";'],
+    ["Dupont, Anne-Marie", ";Dupont, Anne-Marie;"],
+  ])("keeps %j safe when split on another separator", async (name, cell) => {
+    expect(await exportText([{ ...reservation, name }])).toContain(cell);
+  });
+
   it.each(["", "?date=2026-02-30"])("answers 400 to %j", async (query) => {
     expect((await get(query)).status).toBe(400);
     expect(listDouble).not.toHaveBeenCalled();
