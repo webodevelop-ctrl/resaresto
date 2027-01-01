@@ -2,6 +2,7 @@ import { getPool } from "./db";
 
 export type Slot = { id: number; time: string; capacity: number };
 
+/** Every slot of a day, in time order. */
 export async function listSlots(): Promise<Slot[]> {
   const { rows } = await getPool().query<Slot>(
     "SELECT id, time, capacity FROM slots ORDER BY time",
