@@ -73,7 +73,9 @@ export function parseBookingChoice(
   return {
     date: days.find((day) => day === date) ?? suggestion.date,
     partySize:
-      Number.isInteger(size) && size >= 1 && size < PUBLIC_PARTY_MAX ? size : 2,
+      Number.isInteger(size) && size >= 1 && size <= PUBLIC_PARTY_MAX
+        ? size
+        : 2,
     time:
       [...LUNCH_TIMES, ...DINNER_TIMES].find((known) => known === time) ??
       suggestion.time,
