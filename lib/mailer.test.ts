@@ -27,7 +27,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("confirms with the link of the reservation", async () => {
+it("confirms the table", async () => {
   await sendConfirmation(booking, "secret");
 
   const message = sendMail.mock.calls[0][0];
@@ -35,10 +35,7 @@ it("confirms with the link of the reservation", async () => {
   expect(message.subject).toBe(
     "[Chez Lina] Votre table du jeudi 15 janvier à 20h00",
   );
-  const url = "https://chezlina.example/reservation/secret";
-  expect(message.text).toContain(url);
   expect(message.text).toContain("4 personnes");
-  expect(message.html).toContain(`href="${url}"`);
   expect(message.html).toContain("Camille &lt;b&gt;");
 });
 

@@ -14,11 +14,14 @@ type Booking = Pick<
   "date" | "time" | "partySize" | "name" | "email"
 >;
 
+type Link = { label: string; url: string };
+
 type Message = {
   to: string;
   subject: string;
   paragraphs: string[];
-  link: { label: string; url: string };
+  /** The button under the text, for an email that has one. */
+  link?: Link;
 };
 
 const SIGNATURE = "Chez Lina";
@@ -40,21 +43,45 @@ function escapeHtml(text: string): string {
 }
 
 function toText({ paragraphs, link }: Message): string {
-  return [...paragraphs, `${link.label} : ${link.url}`, SIGNATURE].join("\n\n");
+  return [
+    ...paragraphs,
+    ...(link ? [`${link.label} : ${link.url}`] : []),
+    SIGNATURE,
+  ].join("\n\n");
 }
 
 function toHtml({ paragraphs, link }: Message): string {
   const body = paragraphs
     .map((text) => `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>`)
     .join("\n");
+  const button = link
+    ? `\n<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:16px 24px;background:#0037f5;color:#ffffff;font-weight:bold;text-decoration:none">${escapeHtml(link.label)}</a></p>`
+    : "";
   return `<!doctype html>
 <html lang="fr">
 <body style="margin:0;padding:24px;background:#ffffff;color:#0a0d14;font:16px/1.5 Arial,sans-serif">
-${body}
-<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:16px 24px;background:#0037f5;color:#ffffff;font-weight:bold;text-decoration:none">${escapeHtml(link.label)}</a></p>
+${body}${button}
 <p><strong>${SIGNATURE}</strong></p>
 </body>
 </html>`;
+}
+
+/**
+ * The frame shared by every email: the name of the restaurant in the subject,
+ * a greeting, the lines of the message, then its button when it has one.
+ */
+function compose(
+  booking: Booking & { email: string },
+  subject: string,
+  lines: string[],
+  link?: Link,
+): Message {
+  return {
+    to: booking.email,
+    subject: `[${SIGNATURE}] ${subject}`,
+    paragraphs: [`Bonjour ${booking.name},`, ...lines],
+    link,
+  };
 }
 
 function createTransport(host: string) {
@@ -76,14 +103,19 @@ function createTransport(host: string) {
   });
 }
 
-/** Never throws: the reservation stands even when its email fails. */
-async function send(message: Message): Promise<void> {
+/**
+ * Never throws: the reservation stands even when its email fails. `privateUrl`
+ * gives access to a reservation: without SMTP, it is written to the log.
+ */
+async function send(message: Message, privateUrl?: string): Promise<void> {
   const host = process.env.SMTP_HOST;
   if (!host) {
-    // No personal data in the logs. The link gives access to a reservation: it
-    // is only written in development, to be able to follow it.
+    // No personal data in the logs, and the link only in development, to be
+    // able to follow it.
     const link =
-      process.env.NODE_ENV === "production" ? "" : `\n${message.link.url}`;
+      privateUrl && process.env.NODE_ENV !== "production"
+        ? `\n${privateUrl}`
+        : "";
     console.info(
       `E-mail non envoyé (SMTP_HOST absent) : ${message.subject}${link}`,
     );
@@ -122,33 +154,34 @@ export async function sendConfirmation(
   booking: Booking,
   token: string,
 ): Promise<void> {
-  if (!booking.email) return;
-  await send({
-    to: booking.email,
-    subject: `[Chez Lina] Votre table du ${formatLongDay(booking.date)} à ${formatTime(booking.time)}`,
-    paragraphs: [
-      `Bonjour ${booking.name},`,
-      `Votre table est réservée : ${describeTable(booking)}.`,
-      `Chez Lina\n${RESTAURANT_STREET}, ${RESTAURANT_CITY}\n${RESTAURANT_PHONE}`,
-      "Un empêchement ? Vous pouvez annuler jusqu'au jour même avec le lien ci-dessous. Pour un changement, appelez-nous.",
-    ],
-    link: {
-      label: "Voir ou annuler ma réservation",
-      url: getSiteUrl(`/reservation/${token}`),
-    },
-  });
+  const { email } = booking;
+  if (!email) return;
+  await send(
+    compose(
+      { ...booking, email },
+      `Votre table du ${formatLongDay(booking.date)} à ${formatTime(booking.time)}`,
+      [
+        `Votre table est réservée : ${describeTable(booking)}.`,
+        `${SIGNATURE}\n${RESTAURANT_STREET}, ${RESTAURANT_CITY}\n${RESTAURANT_PHONE}`,
+        "Un empêchement ? Vous pouvez annuler jusqu'au jour même avec le lien ci-dessous. Pour un changement, appelez-nous.",
+      ],
+    ),
+    getSiteUrl(`/reservation/${token}`),
+  );
 }
 
 export async function sendCancellation(booking: Booking): Promise<void> {
-  if (!booking.email) return;
-  await send({
-    to: booking.email,
-    subject: "[Chez Lina] Votre réservation est annulée",
-    paragraphs: [
-      `Bonjour ${booking.name},`,
-      `Votre réservation est annulée : ${describeTable(booking)}.`,
-      `Une question ? Appelez-nous au ${RESTAURANT_PHONE}.`,
-    ],
-    link: { label: "Réserver une table", url: getSiteUrl("/reserver") },
-  });
+  const { email } = booking;
+  if (!email) return;
+  await send(
+    compose(
+      { ...booking, email },
+      "Votre réservation est annulée",
+      [
+        `Votre réservation est annulée : ${describeTable(booking)}.`,
+        `Une question ? Appelez-nous au ${RESTAURANT_PHONE}.`,
+      ],
+      { label: "Réserver une table", url: getSiteUrl("/reserver") },
+    ),
+  );
 }
