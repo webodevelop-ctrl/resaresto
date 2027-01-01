@@ -25,24 +25,29 @@ export function currentTime(): string {
   return parisTime.format(new Date());
 }
 
+/** Midnight UTC of a day: the instant used for calendar arithmetic. */
+function toUtcDate(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
 /** True for a day that exists: "2026-02-30" does not. */
 export function isDay(value: unknown): value is string {
   if (typeof value !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) {
     return false;
   }
-  const date = new Date(`${value}T00:00:00Z`);
+  const date = toUtcDate(value);
   return (
     !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
 
 export function addDays(day: string, count: number): string {
-  const date = new Date(`${day}T00:00:00Z`);
+  const date = toUtcDate(day);
   date.setUTCDate(date.getUTCDate() + count);
   return date.toISOString().slice(0, 10);
 }
 
 /** The restaurant is closed on Sunday (0) and Monday (1). */
 export function isOpenDay(day: string): boolean {
-  return new Date(`${day}T00:00:00Z`).getUTCDay() > 1;
+  return toUtcDate(day).getUTCDay() > 1;
 }
