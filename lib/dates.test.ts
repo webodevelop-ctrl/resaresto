@@ -35,6 +35,7 @@ it("recognizes the days that exist", () => {
 it("adds days across months and clock changes", () => {
   expect(addDays("2026-03-28", 2)).toBe("2026-03-30");
   expect(addDays("2026-12-31", 60)).toBe("2027-03-01");
+  expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
 });
 
 it("opens from Tuesday to Saturday", () => {
