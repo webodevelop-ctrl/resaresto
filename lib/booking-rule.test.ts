@@ -49,6 +49,13 @@ describe("getSeatsLeft", () => {
     expect(getSeatsLeft(20, [party(12)])).toBe(8);
   });
 
+  it("does not depend on the order of the reservations", () => {
+    const reservations = [party(3), party(2, "cancelled"), party(4, "no_show")];
+
+    expect(getSeatsLeft(10, reservations)).toBe(3);
+    expect(getSeatsLeft(10, [...reservations].reverse())).toBe(3);
+  });
+
   it("has no seats in a slot set to 0", () => {
     expect(getSeatsLeft(0, [])).toBe(0);
   });
