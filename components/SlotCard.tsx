@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useId } from "react";
 import CapacityGauge from "@/components/CapacityGauge";
 import { Button } from "@/components/ui/button";
-import { formatTime } from "@/lib/booking";
+import { formatReceivedAt, formatTime } from "@/lib/booking";
 import type { Reservation, ReservationStatus } from "@/lib/reservations";
 import { countBooked } from "@/lib/service";
 import { cn } from "@/lib/utils";
@@ -135,7 +135,8 @@ function ReservationRow({
   error,
   ...actions
 }: React.ComponentProps<typeof ReservationActions> & { error?: string }) {
-  const { name, partySize, phone, note, status } = actions.reservation;
+  const { name, partySize, phone, note, status, createdAt } =
+    actions.reservation;
   const isCancelled = status === "cancelled";
 
   return (
@@ -165,6 +166,9 @@ function ReservationRow({
         {note && (
           <p className="mt-1 wrap-anywhere whitespace-pre-line">{note}</p>
         )}
+        <p className="mt-1 text-sm text-muted-foreground">
+          Reçue le {formatReceivedAt(createdAt)}
+        </p>
       </div>
       {!isCancelled && <ReservationActions {...actions} />}
       {error && (

@@ -33,7 +33,7 @@ function reservation(overrides: Partial<SlotReservation> = {}) {
     phone: "01 99 00 00 01",
     note: null,
     status: "booked",
-    createdAt: new Date("2026-01-12T22:30:00Z"),
+    createdAt: new Date("2027-01-12T22:30:00Z"),
     ...overrides,
   } satisfies SlotReservation;
 }
@@ -84,6 +84,16 @@ describe("SlotCard", () => {
     expect(html).toMatch(/4 <abbr title="personnes"/);
     expect(html).toContain('href="tel:0199000001"');
     expect(html).toContain("Près de la fenêtre");
+  });
+
+  it.each([
+    new Date("2027-01-12T22:30:00Z"),
+    // As sent by the API.
+    "2027-01-12T22:30:00Z",
+  ])("shows when the reservation was received: %o", (createdAt) => {
+    expect(render([reservation({ createdAt })])).toContain(
+      "Reçue le 12 janvier à 23h30",
+    );
   });
 
   it("counts absent customers but not cancelled reservations", () => {

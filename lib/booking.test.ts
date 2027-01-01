@@ -43,11 +43,11 @@ describe("labels", () => {
 
 describe("formatReceivedAt", () => {
   it.each([
-    ["2026-01-12T22:30:00Z", "Reçue le 12 janvier à 23h30"],
+    ["2027-01-12T22:30:00Z", "12 janvier à 23h30"],
     // Already the next day in Paris, in winter then in summer.
-    ["2026-01-12T23:05:00Z", "Reçue le 13 janvier à 00h05"],
-    ["2026-07-14T22:00:00Z", "Reçue le 15 juillet à 00h00"],
-    ["2026-02-01T08:07:00Z", "Reçue le 1er février à 09h07"],
+    ["2026-01-12T23:05:00Z", "13 janvier à 00h05"],
+    ["2026-07-14T22:00:00Z", "15 juillet à 00h00"],
+    ["2026-02-01T08:07:00Z", "1er février à 09h07"],
   ])("writes %s in Paris time", (instant, label) => {
     expect(formatReceivedAt(new Date(instant))).toBe(label);
     // The API sends the same instant as text.
