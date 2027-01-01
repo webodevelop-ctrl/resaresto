@@ -108,7 +108,7 @@ L'utilitaire `display` règle les titres : graisse 800, interligne 0.95, approch
 - **En-tête :** transparent, texte blanc, en haut de la photo ; blanc opaque, texte encre, dès que la page défile, en 300ms. Sur une page sans photo d'ouverture, il est blanc dès le départ.
 - **Désactivé :** opacité 50 %, non cliquable. Un créneau complet reste affiché, désactivé.
 - **Erreur :** en rouge (`destructive`), avec un message en français qui dit quoi faire. La saisie est conservée.
-- **Heure de `/reserver` :** choisie, fond encre et texte blanc ; sans assez de places ou pendant le chargement, désactivée.
+- **Heure de `/reserver` :** choisie, fond encre et texte blanc ; sans assez de places ou pendant le chargement, désactivée. En anglais, « pm » n'est visible que dès 1024px.
 - **Confirmation de `/reserver` :** photo d'ouverture en haut, détail sur fond blanc dessous. Pas d'action bleue, exception à « toujours à portée » : un lien « Réserver une autre table ».
 - **`/reservation/[token]` :** même composition (`BookingDetail`), même exception tant que la réservation tient. « Annuler ma réservation » : blanc à contour encre, puis « Oui, annuler » (fond encre) et « Non, garder ». Annulée : l'action bleue revient.
 - **Statut d'une réservation (espace équipe) :** bouton à contour ; enfoncé (`aria-pressed`), fond encre et texte blanc. Annulée : ligne en `text-muted-foreground`, « Annulée » à la place des boutons.
