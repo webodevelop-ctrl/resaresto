@@ -17,6 +17,9 @@ test("sans session, l'espace équipe est fermé", async ({ page, request }) => {
     (await request.get("/api/reservations?date=2026-01-15")).status(),
   ).toBe(401);
   expect(
+    (await request.get("/api/reservations/export?date=2026-01-15")).status(),
+  ).toBe(401);
+  expect(
     (await request.patch("/api/reservations/1", { data: {} })).status(),
   ).toBe(401);
   expect((await request.patch("/api/slots/1", { data: {} })).status()).toBe(

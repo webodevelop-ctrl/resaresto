@@ -114,6 +114,7 @@ Les migrations créent les tables et les 8 horaires. `npm run seed` remet les do
 | `GET /api/availability?date=` | Public | Places restantes par créneau (`time`, `remaining`) ; `400` si le jour n'est pas réservable |
 | `POST /api/reservations` | Public / équipe | Réserver ; connecté, un membre peut dépasser 8 personnes et omettre l'e-mail |
 | `GET /api/reservations?date=` | Équipe | Réservations d'une date |
+| `GET /api/reservations/export?date=` | Équipe | Export CSV des réservations non annulées d'une date (heure, personnes, nom, e-mail, téléphone) ; bouton « Exporter en CSV » du tableau de bord |
 | `PATCH /api/reservations/:id` | Équipe | Changer le statut ou annuler |
 | `GET /api/reservations/token/:token` | Public, par lien | Lire sa réservation |
 | `DELETE /api/reservations/token/:token` | Public, par lien | Annuler (statut `cancelled`, la ligne est conservée) |
