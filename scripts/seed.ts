@@ -3,6 +3,7 @@ import { today } from "../lib/dates.ts";
 import { getPool } from "../lib/db.ts";
 import { buildDemoReservations } from "../lib/demo-data.ts";
 import { hashPassword } from "../lib/password.ts";
+import { toE164 } from "../lib/phone.ts";
 import { assertCanSeed } from "../lib/seed-guard.ts";
 
 const DEMO_EMAIL = "demo@example.com";
@@ -29,9 +30,10 @@ try {
   for (const reservation of reservations) {
     const { rowCount } = await client.query(
       `INSERT INTO reservations
-         (date, slot_id, party_size, name, email, phone, note, status)
+         (date, slot_id, party_size, name, email, phone, phone_e164, note,
+          status)
        SELECT $1::date, id, $3::integer, $4::text, $5::text, $6::text,
-         $7::text, $8::text
+         $7::text, $8::text, $9::text
        FROM slots WHERE time = $2`,
       [
         reservation.date,
@@ -40,6 +42,7 @@ try {
         reservation.name,
         reservation.email,
         reservation.phone,
+        toE164(reservation.phone),
         reservation.note,
         reservation.status,
       ],

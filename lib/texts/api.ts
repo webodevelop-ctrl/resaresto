@@ -21,7 +21,8 @@ const fr = {
     `Saisissez un nom de ${maxLength} caractères au plus.`,
   nameNotPlain: "Saisissez un nom sur une ligne, sans adresse web.",
   emailInvalid: "Saisissez une adresse e-mail valide.",
-  phoneInvalid: "Saisissez un numéro de téléphone valide.",
+  phoneInvalid:
+    "Saisissez un numéro de téléphone complet, avec l'indicatif s'il est étranger.",
   noteTooLong: (maxLength: number) =>
     `La note est limitée à ${maxLength} caractères.`,
 
@@ -51,7 +52,8 @@ const en: typeof fr = {
   nameInvalid: (maxLength) => `Enter a name of up to ${maxLength} characters.`,
   nameNotPlain: "Enter a name on one line, without a web address.",
   emailInvalid: "Enter a valid email address.",
-  phoneInvalid: "Enter a valid phone number.",
+  phoneInvalid:
+    "Enter a full phone number, with the country code if it isn't French.",
   noteTooLong: (maxLength) => `Notes are limited to ${maxLength} characters.`,
 
   slotFull: "This time is fully booked. Choose another one.",
