@@ -119,6 +119,7 @@ export function formatTime(time: string): string {
 
 // Unlike a booking, a reception is an instant: it is read in Paris time.
 const receivedLabel = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
   day: "numeric",
   month: "long",
   hour: "2-digit",
