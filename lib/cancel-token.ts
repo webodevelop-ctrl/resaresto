@@ -9,6 +9,7 @@ export function createCancelToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
+/** True for the shape of a token: it says nothing about its existence. */
 export function isCancelToken(value: string): boolean {
   return TOKEN_PATTERN.test(value);
 }
