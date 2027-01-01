@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { getSeatsLeft } from "./booking-rule";
 import { today } from "./dates";
 import { getPool } from "./db";
+import { toE164 } from "./phone";
 
 export const RESERVATION_STATUSES = [
   "booked",
@@ -130,9 +131,9 @@ async function insertIfSeatsLeft(
   const { rows } = await client.query<Reservation>(
     `WITH r AS (
        INSERT INTO reservations
-         (date, slot_id, party_size, name, email, phone, note,
-          cancel_token_hash)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         (date, slot_id, party_size, name, email, phone, phone_e164,
+          note, cancel_token_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING *
      )
      SELECT ${COLUMNS} FROM r JOIN slots s ON s.id = r.slot_id`,
@@ -143,6 +144,7 @@ async function insertIfSeatsLeft(
       input.name,
       input.email,
       input.phone,
+      toE164(input.phone),
       input.note,
       cancelTokenHash,
     ],

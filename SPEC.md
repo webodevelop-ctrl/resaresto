@@ -70,7 +70,7 @@ Sans connexion, les pages `/dashboard` renvoient vers `/login`.
 
 1. Le client choisit la date et le nombre de personnes.
 2. Le site affiche les créneaux ; ceux qui n'ont pas assez de places sont désactivés.
-3. Il saisit son nom, son e-mail et son téléphone (obligatoires), et une note (facultative).
+3. Il saisit son nom, son e-mail et son téléphone (obligatoires), et une note (facultative). Un numéro incomplet est refusé ; un numéro étranger s'écrit avec son indicatif.
 4. La réservation est confirmée aussitôt, à l'écran et par e-mail (« [Chez Lina] Votre table du <jour> à <heure> »).
 
 `/reserver` reprend le jour, les personnes et l'heure choisis sur l'accueil ; une valeur absente ou impossible est remplacée par le choix par défaut. Une fois la table réservée, la confirmation remplace le formulaire, à la même adresse : la photo d'ouverture de l'accueil en haut, le détail de la réservation sur fond blanc dessous.
@@ -110,7 +110,7 @@ Trois tables :
 
 - `users` : `id`, `email` (unique), `password_hash`, `created_at`.
 - `slots` : `id`, `time` (unique), `capacity` (10 par défaut).
-- `reservations` : `id`, `date`, `slot_id`, `party_size`, `name`, `email`, `phone`, `note`, `status`, `cancel_token_hash`, `created_at`.
+- `reservations` : `id`, `date`, `slot_id`, `party_size`, `name`, `email`, `phone`, `phone_e164`, `note`, `status`, `cancel_token_hash`, `created_at`. `phone` garde le numéro tel qu'il a été saisi ; `phone_e164` le porte au format international (`+33612345678`, règle dans `lib/phone.ts`), vide pour les anciens numéros incomplets.
 
 Les migrations créent les tables et les 8 horaires. `npm run seed` remet les données de démo à neuf : il crée le compte d'équipe de démo s'il manque, remet les créneaux à 10 couverts, efface **toutes** les réservations et en recrée dix, fictives, sur les deux prochains jours d'ouverture, aujourd'hui compris, dont 6 couverts à 20h00 le premier. La commande peut être relancée sans créer de doublons et refuse de s'exécuter en production, ou sur une base qui n'est pas locale, sauf si `ALLOW_SEED_HOST` porte le nom exact de son hôte.
 

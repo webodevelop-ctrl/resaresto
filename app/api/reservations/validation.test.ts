@@ -48,6 +48,20 @@ describe("validateReservation", () => {
     });
   });
 
+  it.each(["+44 20 7946 0000", "01.99.00.00.01"])(
+    "keeps the phone %s as it was typed",
+    (phone) => {
+      expect(validateReservation({ ...valid, phone }, client)).toMatchObject({
+        ok: true,
+        data: { phone },
+      });
+    },
+  );
+
+  it("refuses an incomplete phone from the team too", () => {
+    expect(errorFields({ phone: "01 99 00 12" }, team)).toEqual(["phone"]);
+  });
+
   it("reports every required field", () => {
     const fields = ["date", "time", "partySize", "name", "email", "phone"];
     const result = validateReservation(null, client);
@@ -113,6 +127,8 @@ describe("validateReservation", () => {
     ["email", ""],
     ["phone", "appelez-moi"],
     ["phone", "123"],
+    ["phone", "01 99 00 12"],
+    ["phone", "020 7946 0000"],
     ["note", 3],
     ["note", "a".repeat(501)],
   ])("rejects %s = %j", (field, value) => {
@@ -177,8 +193,8 @@ describe("the messages", () => {
     [
       "phone",
       "",
-      "Saisissez un numéro de téléphone valide.",
-      "Enter a valid phone number.",
+      "Saisissez un numéro de téléphone complet, avec l'indicatif s'il est étranger.",
+      "Enter a full phone number, with the country code if it isn't French.",
     ],
     [
       "note",

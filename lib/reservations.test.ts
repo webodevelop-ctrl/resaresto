@@ -41,7 +41,14 @@ it("inserts with values sent as parameters", async () => {
 
   expect(await insertReservation(input, "hash")).toEqual(reservation);
   expect(query).toHaveBeenCalledWith(expect.stringContaining("INSERT"), [
-    ...Object.values({ ...input, time: 6 }),
+    input.date,
+    6,
+    input.partySize,
+    input.name,
+    input.email,
+    "01 99 00 00 00",
+    "+33199000000",
+    input.note,
     "hash",
   ]);
 });

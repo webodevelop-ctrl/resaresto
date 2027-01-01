@@ -1,6 +1,7 @@
 import { BOOKING_WINDOW_DAYS, PUBLIC_PARTY_MAX } from "@/lib/booking";
 import { addDays, isDay, isOpenDay, today } from "@/lib/dates";
 import type { Lang } from "@/lib/i18n";
+import { toE164 } from "@/lib/phone";
 import {
   RESERVATION_STATUSES,
   type NewReservation,
@@ -55,12 +56,13 @@ function getPartySizeError(
   return null;
 }
 
-/** Accepts French and international numbers, with the usual separators. */
+/**
+ * Accepts complete French and international numbers, with the usual
+ * separators. Returns the number as it was typed.
+ */
 function parsePhone(value: unknown): string | null {
   const phone = parseText(value, 30);
-  if (!phone || !/^\+?[\d ().-]+$/.test(phone)) return null;
-  const digits = phone.replace(/\D/g, "").length;
-  return digits >= 8 && digits <= 15 ? phone : null;
+  return phone && toE164(phone) ? phone : null;
 }
 
 // The name is quoted in an email that anyone can send to anyone: it must not
