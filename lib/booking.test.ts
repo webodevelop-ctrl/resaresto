@@ -54,6 +54,17 @@ describe("parseBookingChoice", () => {
     ).toEqual({ date: "2026-01-20", partySize: 4, time: "12:30" });
   });
 
+  // Issue #7: a party of 8 was replaced by 2.
+  it.each([1, 8])("keeps a party of %i, the online limits", (partySize) => {
+    expect(
+      parseBookingChoice(
+        { date: "2026-01-20", partySize: String(partySize), time: "20:00" },
+        days,
+        suggestion,
+      ),
+    ).toEqual({ date: "2026-01-20", partySize, time: "20:00" });
+  });
+
   it.each([
     {},
     // A Sunday, too many people, no such time.
