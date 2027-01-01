@@ -1,24 +1,14 @@
-import type { Metadata } from "next";
-import { SiteFooter } from "@/components/home/site-footer";
-import { ReservationView } from "./reservation-view";
+import {
+  buildReservationMetadata,
+  ReservationPage,
+} from "@/components/reservation/reservation-page";
 
-export const metadata: Metadata = {
-  title: "Votre réservation | Chez Lina",
-  // The address is a secret.
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export const metadata = buildReservationMetadata("fr");
 
-export default async function ReservationPage({
+export default function FrenchReservationPage({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
-  const { token } = await params;
-  return (
-    <>
-      <ReservationView token={token} />
-      <SiteFooter />
-    </>
-  );
+  return <ReservationPage lang="fr" params={params} />;
 }
